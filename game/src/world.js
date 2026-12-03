@@ -94,6 +94,7 @@ export function canPlace(world, kind, x, y) {
     if (tileAt(world, xx, yy) !== T.SAND) return 'Needs open sand';
     if (buildingAt(world, xx, yy)) return 'Something is already here';
   }
+  if (kind === 'trap' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => tileAt(world, x + dx, y + dy) === T.HULL)) return 'A fish trap must touch the dome glass';
   return null;
 }
 

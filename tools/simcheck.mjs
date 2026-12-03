@@ -15,7 +15,7 @@ while (!g.over && g.t < DAY_TICKS * 13) {
   step(g);
   if (plan && g.t % 600 === 0) {
     if (g.stock.glass >= 2 && g.stock.coral >= 4 && g.world.buildings.filter(b=>b.kind==='vat'&&!b.dead).length < 2) console.log('vat', orderBuild(g, 'vat', 25, 14));
-    if (!g.world.buildings.some(b=>b.kind==='beacon') && g.stock.glass>=10 && g.stock.coral>=16 && g.stock.pearls>=6) console.log('beacon', orderBuild(g,'beacon',18,5));
+    if (!g.world.buildings.some(b=>b.kind==='beacon') && g.stock.glass>=8 && g.stock.coral>=12 && g.stock.pearls>=6) console.log('beacon', orderBuild(g,'beacon',18,5));
   }
   if (day(g) !== last) {
     last = day(g);

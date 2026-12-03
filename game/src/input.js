@@ -9,9 +9,28 @@ export function bindInput(canvas, getGame, ui, actions) {
 
   const tileOf = (e) => {
     const r = canvas.getBoundingClientRect();
-    return { x: Math.floor(((e.clientX - r.left) / r.width) * canvas.width / S), y: Math.floor(((e.clientY - r.top) / r.height) * canvas.height / S) };
+    const p = toWorld(((e.clientX - r.left) / r.width) * canvas.width, ((e.clientY - r.top) / r.height) * canvas.height);
+    return { x: Math.floor(p.x / S), y: Math.floor(p.y / S) };
   };
-  const apply = (tile) => {
+  // screen pixel to world pixel through the camera
+  const toWorld = (px, py) => ({ x: (px - canvas.width / 2) / ui.cam.z + ui.cam.x, y: (py - canvas.height / 2) / ui.cam.z + ui.cam.y });
+  const clampCam = () => {
+    const hw = canvas.width / 2 / ui.cam.z, hh = canvas.height / 2 / ui.cam.z;
+    ui.cam.x = Math.min(Math.max(ui.cam.x, hw), canvas.width - hw);
+    ui.cam.y = Math.min(Math.max(ui.cam.y, hh), canvas.height - hh);
+  };
+  // mouse wheel zooms toward the cursor, from the whole dome (1x) to 2.2x
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * canvas.width, py = ((e.clientY - r.top) / r.height) * canvas.height;
+    const before = toWorld(px, py);
+    ui.cam.z = Math.min(2.2, Math.max(1, ui.cam.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+    const after = toWorld(px, py);
+    ui.cam.x += before.x - after.x; ui.cam.y += before.y - after.y;
+    clampCam();
+  }, { passive: false });
+  const apply = (tile, click = false) => {
     const game = getGame();
     const key = tile.y * 1000 + tile.x;
     if (key === lastTile) return;
@@ -23,7 +42,7 @@ export function bindInput(canvas, getGame, ui, actions) {
       why = orderBuild(game, ui.tool, tile.x, tile.y);
       if (!why) actions.sound('place');
     }
-    if (why && !dragging) actions.toast(why);
+    if (why && click) actions.toast(why);
   };
 
   canvas.addEventListener('mousemove', (e) => {
@@ -41,7 +60,7 @@ export function bindInput(canvas, getGame, ui, actions) {
     if (ui.tool === 'select') return actions.selectAt(tile);
     dragging = true;
     lastTile = -1;
-    apply(tile);
+    apply(tile, true);
   });
   window.addEventListener('mouseup', () => { dragging = false; });
 
@@ -56,12 +75,12 @@ export function bindInput(canvas, getGame, ui, actions) {
     if (k === 'o') return actions.tool('overlay');
     if (k === 'r' && getGame().over) return actions.restart();
     if (k === 'k') return actions.policy();
-    if (/^[0-9]$/.test(k)) {
-      if (!ui.buildOpen && getGame().choice && (k === '1' || k === '2')) actions.choose(Number(k) - 1);
-      else if (ui.buildOpen) {
-        const kind = BUILD_ORDER.find((b) => BUILDINGS[b].key === k);
-        if (kind) actions.tool(kind);
-      } else if (k >= '1' && k <= '3') actions.speed(Number(k));
-    }
+    const pan = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+    if (pan) { e.preventDefault(); ui.cam.x += (pan[0] * 72) / ui.cam.z; ui.cam.y += (pan[1] * 72) / ui.cam.z; clampCam(); return; }
+    if (ui.buildOpen) {
+      const kind = BUILD_ORDER.find((b) => BUILDINGS[b].key === k);
+      if (kind) actions.tool(kind);
+    } else if (getGame().choice && (k === '1' || k === '2')) actions.choose(Number(k) - 1);
+    else if (k >= '1' && k <= '3') actions.speed(Number(k));
   });
 }

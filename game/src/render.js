@@ -49,7 +49,7 @@ function paintTerrain(r, world) {
 
 function paintSea(c, w, h, t, s) {
   const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#0f4c63'); g.addColorStop(1, '#071d33');
+  g.addColorStop(0, '#16677f'); g.addColorStop(1, '#0a2b45');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.fillStyle = s.tint + '55'; c.fillRect(0, 0, w, h);
   // caustic ripples
@@ -111,6 +111,10 @@ export function render(r, game, ui) {
   if (game.shake > 0) c.translate((Math.random() - 0.5) * game.shake * 0.3, (Math.random() - 0.5) * game.shake * 0.3);
   const s = season(game);
   paintSea(c, W, H, t, s);
+  // camera: zoom about a world point (ui.cam), identity at zoom 1
+  const cam = ui.cam ?? { z: 1, x: W / 2, y: H / 2 };
+  c.save();
+  c.translate(W / 2, H / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
   paintOutside(c, world, t);
   c.drawImage(r.terrain, 0, 0);
 
@@ -190,13 +194,14 @@ export function render(r, game, ui) {
   r.bubbles = r.bubbles.filter((p) => p.life > 0).slice(-220);
 
   paintLight(r, game, t);
-  // vignette: the open sea darkens toward the frame's edges
-  const v = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.62);
-  v.addColorStop(0, 'rgba(2,10,20,0)'); v.addColorStop(1, 'rgba(2,10,20,0.55)');
-  c.fillStyle = v; c.fillRect(0, 0, W, H);
   drawLabels(c, divers, ui);
   drawCallouts(c, game);
   drawPops(c, game);
+  c.restore();
+  // vignette: the open sea darkens toward the frame's edges
+  const v = c.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, W * 0.66);
+  v.addColorStop(0, 'rgba(2,10,20,0)'); v.addColorStop(1, 'rgba(2,10,20,0.35)');
+  c.fillStyle = v; c.fillRect(0, 0, W, H);
   if (overlay) drawLegend(c, W);
   c.restore();
 }
@@ -239,7 +244,7 @@ function paintLight(r, game, t) {
   const l = r.light.getContext('2d');
   l.globalCompositeOperation = 'source-over';
   l.clearRect(0, 0, r.light.width, r.light.height);
-  l.fillStyle = `rgba(4,10,30,${0.62 * night})`;
+  l.fillStyle = `rgba(4,10,30,${0.74 * night})`;
   l.fillRect(0, 0, r.light.width, r.light.height);
   l.globalCompositeOperation = 'destination-out';
   const hole = (x, y, rad, a = 1) => { const g = l.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); l.fillStyle = g; l.beginPath(); l.arc(x, y, rad, 0, 6.3); l.fill(); };
@@ -247,7 +252,7 @@ function paintLight(r, game, t) {
   for (const b of liveBuildings(game.world)) {
     if (!b.built) continue;
     const cx = (b.x + b.w / 2) * S, cy = (b.y + b.h / 2) * S;
-    if (b.kind === 'lamp') { hole(cx, cy, 110); glows.push([cx, cy, 70, '255,200,110']); }
+    if (b.kind === 'lamp') { hole(cx, cy, 90); glows.push([cx, cy, 70, '255,200,110']); }
     else if (b.kind === 'vat' && b.burn > 0) { hole(cx, cy, 70, 0.8); glows.push([cx, cy, 45, '120,255,170']); }
     else if (b.kind === 'kiln') { hole(cx, cy, 60, 0.7); glows.push([cx, cy, 40, '255,140,60']); }
     else if (b.kind === 'beacon') { hole(cx, cy, 160); glows.push([cx, cy, 90, '255,245,190']); }
@@ -260,32 +265,32 @@ function paintLight(r, game, t) {
 }
 
 function drawLabels(c, divers, ui) {
-  c.font = 'bold 10px "Trebuchet MS", sans-serif';
+  c.font = 'bold 11px "Trebuchet MS", sans-serif';
   const placed = [];
   for (const d of divers) {
     if (!d.alive) continue;
     const name = d.name, task = d.task;
     const w1 = c.measureText(name).width;
-    c.font = '10px "Trebuchet MS", sans-serif';
+    c.font = '11px "Trebuchet MS", sans-serif';
     const w2 = c.measureText(task).width;
-    c.font = 'bold 10px "Trebuchet MS", sans-serif';
+    c.font = 'bold 11px "Trebuchet MS", sans-serif';
     const w = w1 + w2 + 18;
     let x = d.x * S + 12 - w / 2, y = d.y * S - 14;
     for (let k = 0; k < 6; k++) {
-      const hit = placed.find((p) => x < p.x + p.w && x + w > p.x && y < p.y + 14 && y + 14 > p.y);
+      const hit = placed.find((p) => x < p.x + p.w && x + w > p.x && y < p.y + 16 && y + 16 > p.y);
       if (!hit) break;
-      y = hit.y - 15;
+      y = hit.y - 17;
     }
     placed.push({ x, y, w });
     const danger = d.breath < 50 || d.state === 'collapsed' || d.state === 'sulk';
     const sel = ui.selected === d;
     c.fillStyle = sel ? 'rgba(224,172,82,0.95)' : danger ? 'rgba(120,20,20,0.9)' : 'rgba(8,24,36,0.82)';
-    roundRect(c, x, y, w, 14, 7); c.fill();
-    c.fillStyle = `hsl(${d.hue},70%,62%)`; c.beginPath(); c.arc(x + 7, y + 7, 3, 0, 6.3); c.fill();
-    c.fillStyle = sel ? '#1b1206' : '#ffffff'; c.fillText(name, x + 13, y + 10.5);
-    c.font = '10px "Trebuchet MS", sans-serif';
-    c.fillStyle = sel ? '#2a1a06' : danger ? '#ffd0c8' : '#a9dbe6'; c.fillText(task, x + 16 + w1, y + 10.5);
-    c.font = 'bold 10px "Trebuchet MS", sans-serif';
+    roundRect(c, x, y, w, 16, 8); c.fill();
+    c.fillStyle = `hsl(${d.hue},70%,62%)`; c.beginPath(); c.arc(x + 7, y + 8, 3, 0, 6.3); c.fill();
+    c.fillStyle = sel ? '#1b1206' : '#ffffff'; c.fillText(name, x + 13, y + 12);
+    c.font = '11px "Trebuchet MS", sans-serif';
+    c.fillStyle = sel ? '#2a1a06' : danger ? '#ffd0c8' : '#a9dbe6'; c.fillText(task, x + 16 + w1, y + 12);
+    c.font = 'bold 11px "Trebuchet MS", sans-serif';
   }
 }
 
@@ -325,6 +330,8 @@ function drawCallouts(c, game) {
   }
   for (let i = 0; i < world.tiles.length; i++) {
     if (world.tiles[i] !== T.CRACK) continue;
+    // one callout per cluster of cracks
+    if (notes.some(([nx, ny]) => Math.abs(nx - (i % world.w) - 0.5) + Math.abs(ny - Math.floor(i / world.w)) < 5)) continue;
     notes.push([(i % world.w) + 0.5, Math.floor(i / world.w), stock.glass < 1 ? 'AIR BLEEDING OUT · NO GLASS' : 'AIR BLEEDING OUT · PATCH: 1 GLASS']);
   }
   c.font = 'bold 12px "Trebuchet MS", sans-serif'; c.textAlign = 'center';

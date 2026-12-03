@@ -13,7 +13,7 @@ export function newGame(seed = 1) {
   const world = makeWorld(rng);
   const game = {
     seed, rng, world, t: Math.floor(DAY_TICKS * 0.25) - 1, // the first step lands on 06:00 of day 1
-    stock: { kelp: 10, rations: 9, coral: 24, glass: 4, pearls: 0 },
+    stock: { kelp: 10, rations: 9, fish: 0, coral: 24, glass: 4, pearls: 0 },
     divers: [], jobs: makeJobBoard(), logLines: [], alerts: [], grief: 0,
     over: null, roomsDirty: true, shake: 0, nameIndex: 0, cracks: 0, doorOpen: new Uint8Array(world.w * world.h),
     sfx: () => {},
@@ -153,6 +153,12 @@ function stepBuildings(game) {
       let stale = 0;
       for (const i of tiles) stale += scrub(world.air, i, AIR.plotScrub);
       b.growth = Math.min(1, b.growth + (s.kelpGrowth * game.mod('growMul', 1) * (1 + stale * 60)) / (DAY_TICKS * 0.6));
+    } else if (b.kind === 'nursery') {
+      let fresh = 0;
+      for (const i of tiles) fresh += Math.min(1, world.air.fresh[i]);
+      b.growth = Math.min(1, b.growth + (fresh / tiles.length) / (DAY_TICKS * 0.8));
+    } else if (b.kind === 'trap') {
+      b.growth = Math.min(1, b.growth + 1 / (DAY_TICKS * 0.7));
     } else if (b.kind === 'scrubber' && stock.coral > 0) {
       for (const i of tiles) b.burn += scrub(world.air, i, AIR.scrubRate);
       if (b.burn > 25) { b.burn = 0; stock.coral -= 1; }
@@ -164,7 +170,9 @@ function stepEvents(game) {
   const { world } = game;
   const dd = day(game), h = hourOf(game), s = season(game);
   // Hull cracks: more often every day, most in Quake Season.
-  const perDay = (s.crackEvery === 0 ? 0.25 : (0.6 + dd * 0.12) / s.crackEvery) * game.mod('crackMul', 1);
+  // divers sounding the glass on their free time catch weak panes before they give
+  const sounding = game.divers.filter((d) => d.alive && d.sounding).length;
+  const perDay = (s.crackEvery === 0 ? 0.25 : (0.6 + dd * 0.12) / s.crackEvery) * game.mod('crackMul', 1) * Math.max(0.6, 1 - sounding * 0.08);
   if (dd > 1 && game.rng.chance(perDay / DAY_TICKS)) crackHull(game);
   // A new season announces itself at dawn of its first day.
   if (game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.25) && (dd - 1) % 4 === 0) {

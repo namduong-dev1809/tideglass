@@ -24,6 +24,7 @@ export const TILE_INFO = {
 export const RESOURCES = [
   { id: 'kelp', name: 'Kelp', color: '#6fcf7a' },
   { id: 'rations', name: 'Rations', color: '#f2b25c' },
+  { id: 'fish', name: 'Fish', color: '#8fd3e8' },
   { id: 'coral', name: 'Coral', color: '#ef8a8a' },
   { id: 'glass', name: 'Glass', color: '#9fe6ff' },
   { id: 'pearls', name: 'Pearls', color: '#f4eedd' },
@@ -40,10 +41,12 @@ export const BUILDINGS = {
   kiln: { name: 'Glass Kiln', key: '7', size: [2, 2], cost: { coral: 6 }, work: 45, desc: 'Fires 2 coral into 1 glass for hull patches.' },
   scrubber: { name: 'Lime Scrubber', key: '8', size: [1, 1], cost: { coral: 3, glass: 1 }, work: 30, desc: 'Eats stale air, uses coral dust.' },
   crate: { name: 'Supply Crate', key: '-', size: [1, 1], cost: { coral: 2 }, work: 15, desc: 'Divers haul what they dig and harvest to the nearest crate.' },
+  nursery: { name: 'Coral Nursery', key: 'n', size: [2, 2], cost: { coral: 4 }, work: 35, walk: true, desc: 'Grows coral polyps for 3 coral. Unlike kelp they need fresh air: the better the air, the faster.' },
+  trap: { name: 'Fish Trap', key: '=', size: [1, 1], cost: { coral: 2, glass: 1 }, work: 25, desc: 'Set against the dome glass: fish swim in. The galley cooks 2 fish into 3 rations without a leaf of kelp.' },
   lamp: { name: 'Glow Lamp', key: '9', size: [1, 1], cost: { glass: 1 }, work: 12, desc: 'Light lifts the mood of divers nearby.' },
-  beacon: { name: 'Surface Beacon', key: '0', size: [2, 2], cost: { coral: 16, glass: 10, pearls: 6 }, work: 90, desc: 'Lights the way for the relief sub. Needed to win.' },
+  beacon: { name: 'Surface Beacon', key: '0', size: [2, 2], cost: { coral: 12, glass: 8, pearls: 6 }, work: 90, desc: 'Lights the way for the relief sub. Needed to win.' },
 };
-export const BUILD_ORDER = ['wall', 'door', 'bunk', 'plot', 'vat', 'galley', 'kiln', 'scrubber', 'lamp', 'crate', 'beacon'];
+export const BUILD_ORDER = ['wall', 'door', 'bunk', 'plot', 'vat', 'galley', 'kiln', 'scrubber', 'lamp', 'crate', 'trap', 'nursery', 'beacon'];
 
 // Air tuning (per tick).
 export const AIR = {
@@ -63,13 +66,13 @@ export const NAMES = ['Nerin', 'Sully', 'Ondine', 'Halvard', 'Pim', 'Marisol', '
 export const SEASONS = [
   { name: 'Bloom Tide', tint: '#1f6f80', kelpGrowth: 1.4, crackEvery: 0, note: 'Kelp grows fast. Build while it is calm.', banner: 'Bloom Tide: kelp grows fast. Plant now, the vats will need it.' },
   { name: 'Murk Season', tint: '#24476a', kelpGrowth: 0.7, crackEvery: 1, note: 'Silt blocks the light: kelp grows slowly.', banner: 'Murk Season: kelp grows slowly. Every leaf is food OR air: the vats and the galley now fight over it.' },
-  { name: 'Quake Season', tint: '#3a2f5c', kelpGrowth: 1.0, crackEvery: 0.35, note: 'The trench shakes. Expect hull cracks.', banner: 'Quake Season: the trench shakes. Keep glass in the store: every crack bleeds air into the sea.' },
+  { name: 'Quake Season', tint: '#3a2f5c', kelpGrowth: 1.0, crackEvery: 0.5, note: 'The trench shakes. Expect hull cracks.', banner: 'Quake Season: the trench shakes. Keep glass in the store: every crack bleeds air into the sea.' },
 ];
 export const ARRIVAL_DAYS = [3, 5, 7, 9];
 
 // Job priorities: lower is more urgent.
-export const JOB_PRIORITY = { repair: 0, fuel: 1, harvest: 2, build: 3, cook: 3, dig: 4, fire: 4, mine: 4, tend: 6 };
+export const JOB_PRIORITY = { repair: 0, fuel: 1, harvest: 2, fish: 2, reap: 2, build: 3, cook: 3, dig: 4, fire: 4, mine: 4, tend: 6 };
 export const JOB_VERB = {
   repair: 'Patching hull', fuel: 'Feeding vat', harvest: 'Harvesting kelp', build: 'Building',
-  cook: 'Cooking rations', dig: 'Digging coral', fire: 'Firing glass', mine: 'Prying pearls', tend: 'Tending kelp',
+  cook: 'Cooking rations', fish: 'Emptying fish trap', reap: 'Cutting coral', dig: 'Digging coral', fire: 'Firing glass', mine: 'Prying pearls', tend: 'Tending kelp',
 };

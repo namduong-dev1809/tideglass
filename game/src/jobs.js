@@ -32,7 +32,9 @@ export function refreshJobs(game) {
     if (b.kind === 'plot' && b.growth >= 1) want.push(job(`harvest:${b.id}`, 'harvest', bRect(b), 25, { b }));
     else if (b.kind === 'plot' && b.growth < 0.8 && (b.tendedUntil ?? 0) < game.t) want.push(job(`tend:${b.id}`, 'tend', bRect(b), 60, { b }));
     if (b.kind === 'vat' && b.fuel <= VAT_REFILL[game.policy] && stock.kelp >= 1) want.push(job(`fuel:${b.id}`, 'fuel', bRect(b), 15, { b }));
-    if (b.kind === 'galley' && stock.kelp >= 2 && stock.rations < pop * 3 && kelpForCooking(game)) want.push(job(`cook:${b.id}`, 'cook', bRect(b), 50, { b }));
+    if (b.kind === 'nursery' && b.growth >= 1) want.push(job(`reap:${b.id}`, 'reap', bRect(b), 30, { b }));
+    if (b.kind === 'trap' && b.growth >= 1) want.push(job(`fish:${b.id}`, 'fish', bRect(b), 20, { b }));
+    if (b.kind === 'galley' && stock.rations < pop * 3 && (stock.fish >= 2 || (stock.kelp >= 2 && kelpForCooking(game)))) want.push(job(`cook:${b.id}`, 'cook', bRect(b), 50, { b }));
     if (b.kind === 'kiln' && stock.coral >= 8 && stock.glass < 12) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
   }
   const keep = new Set(want.map((j) => j.key));
@@ -100,12 +102,25 @@ export function completeJob(game, j, diver) {
       j.b.growth = Math.min(1, j.b.growth + 0.06);
       j.b.tendedUntil = game.t + 400;
       return null;
-    case 'cook':
-      if (stock.kelp < 2) return null;
+    case 'cook': {
+      // fish first: every fish cooked is a leaf of kelp left for the vats
+      const what = stock.fish >= 2 ? 'fish' : stock.kelp >= 2 ? 'kelp' : null;
+      if (!what) return null;
       const y = game.mod('cookYield', 3);
-      stock.kelp -= 2;
+      stock[what] -= 2;
       stock.rations += y;
-      pop(game, j, `−2 kelp → +${y} rations`, '#f2b25c');
+      pop(game, j, `−2 ${what} → +${y} rations`, '#f2b25c');
+      return null;
+    }
+    case 'reap':
+      diver.carry = { coral: 3 };
+      j.b.growth = 0;
+      pop(game, j, '+3 coral', '#ef8a8a');
+      return null;
+    case 'fish':
+      diver.carry = { fish: 3 };
+      j.b.growth = 0;
+      pop(game, j, '+3 fish', '#8fd3e8');
       return null;
     case 'fire':
       if (stock.coral < 2) return null;

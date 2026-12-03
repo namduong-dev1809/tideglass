@@ -14,7 +14,7 @@ const seed = Number(params.get('seed') ?? 7);
 const shot = params.get('shot');
 
 let game = newGame(seed);
-const ui = { tool: 'select', overlay: false, buildOpen: false, hover: null, ghostOk: true, selected: null, speed: 1, menuHover: null, started: !!shot };
+const ui = { cam: { z: 1, x: 480, y: 312 }, tool: 'select', overlay: false, buildOpen: false, hover: null, ghostOk: true, selected: null, speed: 1, menuHover: null, started: !!shot };
 const canvas = document.getElementById('map');
 const renderer = makeRenderer(canvas);
 

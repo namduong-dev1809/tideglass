@@ -1,6 +1,6 @@
 // The divers: their needs (breath, hunger, rest, mood), what they choose to do each moment,
 // walking their paths, and working jobs from the board until they finish them.
-import { DAY_TICKS, JOB_VERB, AIR, BUILDINGS } from './config.js';
+import { DAY_TICKS, JOB_VERB, AIR, BUILDINGS, T } from './config.js';
 import { findPath } from './pathfind.js';
 import { breathe, breathability } from './air.js';
 import { completeJob } from './jobs.js';
@@ -113,7 +113,7 @@ export function stepDiver(game, d) {
     dropJob(d);
     if (d.state !== 'tobed') {
       // a free bunk where the air is fit to sleep in
-      const bed = liveBuildings(world).find((b) => b.kind === 'bunk' && b.built && !b.busy && breathability(world.air, b.y * world.w + b.x) > 0.35);
+      const bed = liveBuildings(world).find((b) => b.kind === 'bunk' && b.built && !game.divers.some((o) => o.alive && o.bed === b && (o.state === 'tobed' || o.state === 'sleep')) && breathability(world.air, b.y * world.w + b.x) > 0.35);
       d.state = 'tobed';
       d.bed = bed ?? null;
       if (bed) { bed.busy = 1; d.path = findPath(world, tx, ty, (x, y) => x === bed.x && y === bed.y, 3000); }
@@ -164,14 +164,28 @@ export function stepDiver(game, d) {
     }
     return;
   }
-  // Idle: drift around the nearest good air.
+  // Free time: walk the rim and sound the glass. Each diver doing it makes cracks rarer (sim.js).
   d.state = 'idle';
-  d.task = 'Idle';
+  const atRim = rimTile(world, tx, ty);
+  d.sounding = atRim && (!d.path || !d.path.length);
+  d.task = d.sounding ? 'Sounding the glass' : d.path && d.path.length ? 'Sounding the glass (on the way)' : 'Off shift';
   if (d.path && d.path.length) return walk(d);
-  if (game.rng.chance(0.01)) {
-    const nx = tx + game.rng.int(7) - 3, ny = ty + game.rng.int(7) - 3;
-    if (world.walkable(nx, ny) && breathability(world.air, ny * world.w + nx) > 0.4) d.path = findPath(world, tx, ty, (x, y) => x === nx && y === ny, 400);
+  if (game.rng.chance(atRim ? 0.004 : 0.03)) {
+    const rim = [];
+    for (let y = 0; y < world.h; y++) for (let x = 0; x < world.w; x++) {
+      if (Math.abs(x - tx) + Math.abs(y - ty) < 14 && rimTile(world, x, y) && breathability(world.air, y * world.w + x) > 0.4) rim.push([x, y]);
+    }
+    if (rim.length) {
+      const [nx, ny] = rim[game.rng.int(rim.length)];
+      d.path = findPath(world, tx, ty, (x, y) => x === nx && y === ny, 1500);
+    }
   }
+}
+
+/** Open sand beside the dome glass. */
+function rimTile(world, x, y) {
+  if (world.tiles[y * world.w + x] !== T.SAND) return false;
+  return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => world.tiles[(y + dy) * world.w + x + dx] === T.HULL);
 }
 
 function pickJob(game, d, tx, ty) {

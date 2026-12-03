@@ -8,7 +8,7 @@ A seabed colony sim for the desktop browser, played with mouse and keyboard. Six
 
 **The twist: air spreads tile by tile.** Bloom Vats burn kelp and breathe out fresh air, which flows into neighbouring tiles. Walls hold it, hatches leak it while they stand open, divers turn it stale, and kelp plots drink the stale air back. Quakes crack the dome, and every crack pulls the air out into the sea until a diver patches it with glass.
 
-Kelp is both food and air. The galley and the vats fight over every leaf, and that fight gets harder in Murk Season. A standing **kelp policy** (Air first, Even, Food first) decides who gets it, and **choice cards** ask you to pay now for later: take in a new diver or fill the diving bell with supplies, hang glow nets or cut rations in the murk, brace the dome before the quakes. Floating numbers show where work pays off, the top bar shows each store's change per day, and red callouts pin the next failure to the map: a vat about to run dry, a crack bleeding air.
+Kelp is both food and air. The galley and the vats fight over every leaf, and that fight gets harder in Murk Season. A standing **kelp policy** (Air first, Even, Food first) decides who gets it, and **choice cards** ask you to pay now for later: take in a new diver or fill the diving bell with supplies, hang glow nets or cut rations in the murk, brace the dome before the quakes. Two side chains ease the fight: **Fish Traps** set against the dome glass catch fish the galley cooks instead of kelp, and **Coral Nurseries** regrow coral, but only in fresh air (kelp grows best in stale air). Divers with nothing to do walk the rim sounding the glass, and each one makes cracks rarer. Floating numbers show where work pays off, the top bar shows each store's change per day, and red callouts pin the next failure to the map: a vat about to run dry, a crack bleeding air.
 
 ## Play
 
@@ -20,7 +20,8 @@ Then open http://localhost:8080. No build step, no network.
 
 | Input | Action |
 | --- | --- |
-| B, then 1–0 or - | Build menu: walls, hatches, bunks, kelp plots, Bloom Vats, galley, glass kiln, scrubber, lamps, crates, beacon |
+| B, then 1–0, -, =, N | Build menu: walls, hatches, bunks, kelp plots, Bloom Vats, galley, glass kiln, scrubber, lamps, crates, fish traps, coral nurseries, beacon |
+| Mouse wheel, arrow keys | Zoom toward the cursor, pan |
 | D | Dig coral rock (coral; pearl seams give pearls) |
 | X | Cancel a blueprint or dig mark |
 | O | Air view: fresh, thin and foul air per tile |

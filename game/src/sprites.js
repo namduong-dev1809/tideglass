@@ -7,7 +7,7 @@ export { hash };
 
 export function drawSand(c, x, y, px, py) {
   const v = hash(x, y);
-  c.fillStyle = `hsl(${38 + v * 6}, ${30 + v * 8}%, ${55 + v * 7}%)`;
+  c.fillStyle = `hsl(${36 + v * 6}, ${42 + v * 8}%, ${64 + v * 6}%)`;
   c.fillRect(px, py, S, S);
   c.fillStyle = 'rgba(255,240,210,0.25)';
   for (let k = 0; k < 4; k++) c.fillRect(px + hash(x, y, k) * 22, py + hash(y, x, k) * 22, 2, 1);
@@ -78,20 +78,20 @@ export function drawHull(c, px, py, x, y) {
 export function drawFloor(c, x, y, px, py, room) {
   const v = hash(x, y, 7);
   if (room === 'Main Hall' || room === 'Mess' || room === 'Spare Room') {
-    c.fillStyle = (y % 2) ? '#8a5c37' : '#93633c'; c.fillRect(px, py, S, S);
+    c.fillStyle = (y % 2) ? '#a86f3f' : '#b47946'; c.fillRect(px, py, S, S);
     c.fillStyle = 'rgba(40,20,5,0.35)'; c.fillRect(px, py + S - 1, S, 1);
     c.fillRect(px + ((x * 7 + y * 13) % 3) * 8, py, 1, S);
     c.fillStyle = 'rgba(255,220,170,0.08)'; c.fillRect(px, py + 2, S, 3);
   } else if (room === 'Bunkroom') {
-    c.fillStyle = (x + y) % 2 ? '#7c3f4a' : '#86474f'; c.fillRect(px, py, S, S);
+    c.fillStyle = (x + y) % 2 ? '#9c5560' : '#a65e68'; c.fillRect(px, py, S, S);
     c.strokeStyle = 'rgba(240,200,150,0.25)'; c.lineWidth = 1; c.strokeRect(px + 3.5, py + 3.5, S - 7, S - 7);
   } else if (room === 'Kelp Garden') {
-    c.fillStyle = '#3b4a2e'; c.fillRect(px, py, S, S);
+    c.fillStyle = '#566e3a'; c.fillRect(px, py, S, S);
     c.fillStyle = 'rgba(140,210,110,0.35)';
     for (let k = 0; k < 5; k++) c.fillRect(px + hash(x, y, k) * 22, py + hash(y, x, k + 2) * 22, 2, 2);
   } else {
-    c.fillStyle = '#4a5e68'; c.fillRect(px, py, S, S);
-    c.fillStyle = '#56707b'; c.fillRect(px + 1, py + 1, S - 2, S - 2);
+    c.fillStyle = '#5d7884'; c.fillRect(px, py, S, S);
+    c.fillStyle = '#6b8a96'; c.fillRect(px + 1, py + 1, S - 2, S - 2);
     c.strokeStyle = 'rgba(20,35,42,0.6)'; c.lineWidth = 1;
     for (let k = 6; k < S; k += 6) { c.beginPath(); c.moveTo(px + k + 0.5, py + 2); c.lineTo(px + k + 0.5, py + S - 2); c.stroke(); }
     c.fillStyle = '#9db4bd'; c.fillRect(px + 2, py + 2, 1.5, 1.5); c.fillRect(px + S - 4, py + S - 4, 1.5, 1.5);
@@ -235,6 +235,35 @@ const DRAW = {
     g.addColorStop(0, '#fffbe0'); g.addColorStop(1, '#ffc34a'); c.fillStyle = g;
     c.beginPath(); c.arc(x + 12, y + 12, 4.5, 0, 6.3); c.fill();
   },
+  nursery(c, x, y, W, H, b) {
+    // a stone tray of coral cuttings on wire racks; the branches grow with the polyps
+    plate(c, x + 2, y + 2, W - 4, H - 4, '#28465a', '#8fb1b8');
+    c.strokeStyle = '#6d8f9c'; c.lineWidth = 1;
+    for (let k = 1; k < 3; k++) { c.beginPath(); c.moveTo(x + 4, y + (H * k) / 3); c.lineTo(x + W - 4, y + (H * k) / 3); c.stroke(); }
+    const g = 0.25 + (b.growth ?? 0) * 0.75;
+    for (const [ox, oy, hue] of [[11, 30, '#ef8a8a'], [24, 34, '#f4a3c0'], [37, 30, '#ef8a8a'], [17, 18, '#f7b58a'], [31, 18, '#f4a3c0']]) {
+      c.strokeStyle = hue; c.lineWidth = 2.4; c.lineCap = 'round';
+      const h = 11 * g;
+      c.beginPath(); c.moveTo(x + ox, y + oy); c.lineTo(x + ox, y + oy - h);
+      c.moveTo(x + ox, y + oy - h * 0.5); c.lineTo(x + ox - 4 * g, y + oy - h * 0.9);
+      c.moveTo(x + ox, y + oy - h * 0.65); c.lineTo(x + ox + 4 * g, y + oy - h * 1.05); c.stroke();
+      c.lineCap = 'butt';
+    }
+  },
+  trap(c, x, y, W, H, b, t) {
+    // a wicker cage of coral cane; fish gather inside as it fills
+    c.fillStyle = 'rgba(0,0,0,0.3)'; roundRect(c, x + 3, y + 5, W - 4, H - 5, 4); c.fill();
+    c.fillStyle = '#5a3d2a'; roundRect(c, x + 2, y + 3, W - 4, H - 5, 4); c.fill();
+    c.strokeStyle = '#c9965a'; c.lineWidth = 1.2;
+    for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x + 5 + k * 5, y + 4); c.lineTo(x + 5 + k * 5, y + H - 3); c.stroke(); }
+    c.beginPath(); c.moveTo(x + 2, y + H / 2); c.lineTo(x + W - 2, y + H / 2); c.stroke();
+    const n = Math.floor((b.growth ?? 0) * 3.99);
+    for (let k = 0; k < n; k++) {
+      const fx = x + 7 + ((k * 7 + t * 0.2) % 11), fy = y + 7 + k * 4;
+      c.fillStyle = '#8fd3e8'; c.beginPath(); c.ellipse(fx, fy, 3.5, 2, 0, 0, 6.3); c.fill();
+    }
+    if (n >= 3) { c.fillStyle = '#ffffff'; c.font = 'bold 9px sans-serif'; c.fillText('!', x + W - 7, y + 9); }
+  },
   beacon(c, x, y, W, H, b, t) {
     plate(c, x + 2, y + 2, W - 4, H - 4, '#2f3e5c');
     c.fillStyle = '#e0ac52'; c.beginPath(); c.arc(x + W / 2, y + H / 2, 13, 0, 6.3); c.fill();
@@ -287,7 +316,7 @@ export function drawDiver(c, d, px, py, t) {
   c.fillStyle = 'rgba(190,240,255,0.8)'; c.beginPath(); c.arc(d.face * 2.2 - 1, -8, 1.2, 0, 6.3); c.fill();
   c.restore();
   if (d.carry) {
-    const col = d.carry.pearls ? '#f4eedd' : d.carry.glass ? '#9fe6ff' : d.carry.kelp ? '#6fcf7a' : '#ef8a8a';
+    const col = d.carry.pearls ? '#f4eedd' : d.carry.glass ? '#9fe6ff' : d.carry.kelp ? '#6fcf7a' : d.carry.fish ? '#8fd3e8' : '#ef8a8a';
     c.fillStyle = '#5e3c1a'; c.fillRect(px - 5, py - 20, 10, 7);
     c.fillStyle = col; c.fillRect(px - 4, py - 21, 8, 4);
   }
@@ -310,6 +339,7 @@ export function drawIcon(c, id, size) {
     case 'rations': c.fillStyle = '#f2b25c'; roundRect(c, 4, 7, 16, 12, 3); c.fill(); c.fillStyle = '#7a4a1a'; c.fillRect(4, 11, 16, 2); break;
     case 'coral': c.fillStyle = '#ef8a8a'; for (const [x, y, r] of [[8, 14, 5], [15, 11, 6], [13, 18, 4]]) { c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill(); } break;
     case 'glass': c.fillStyle = 'rgba(159,230,255,0.85)'; c.beginPath(); c.moveTo(12, 3); c.lineTo(20, 12); c.lineTo(12, 21); c.lineTo(4, 12); c.fill(); c.strokeStyle = '#fff'; c.stroke(); break;
+    case 'fish': c.fillStyle = '#8fd3e8'; c.beginPath(); c.ellipse(11, 12, 7, 4.5, 0, 0, 6.3); c.fill(); c.beginPath(); c.moveTo(17, 12); c.lineTo(22, 7); c.lineTo(22, 17); c.fill(); c.fillStyle = '#163947'; c.beginPath(); c.arc(8, 11, 1.4, 0, 6.3); c.fill(); break;
     case 'pearls': for (const [x, y] of [[8, 13], [16, 13], [12, 7]]) { c.fillStyle = '#f4eedd'; c.beginPath(); c.arc(x, y, 4, 0, 6.3); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 1, y - 1, 1.3, 0, 6.3); c.fill(); } break;
     case 'air': c.strokeStyle = '#9fe6ff'; c.lineWidth = 2; for (const [x, y, r] of [[9, 15, 5], [16, 8, 4], [17, 17, 3]]) { c.beginPath(); c.arc(x, y, r, 0, 6.3); c.stroke(); } break;
     case 'pop': c.fillStyle = '#d89a3a'; c.beginPath(); c.arc(12, 9, 6, 0, 6.3); c.fill(); c.fillStyle = '#163947'; c.beginPath(); c.arc(13, 9, 3, 0, 6.3); c.fill(); c.fillStyle = '#4a8fb0'; roundRect(c, 6, 14, 12, 8, 3); c.fill(); break;
