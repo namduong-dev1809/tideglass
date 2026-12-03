@@ -106,6 +106,18 @@ export function step(game) {
   const open = (i) => (!isOpen(world, i) ? 0 : world.tiles[i] !== T.DOOR || game.doorOpen[i] === 1 ? 1 : 0.12);
   const leak = (i) => (world.tiles[i] === T.CRACK ? AIR.crackLeak : 0);
   spreadAir(world.air, open, leak);
+  // A crack is a hole to the open sea: it sucks the air out of the tiles around it.
+  for (let i = 0; i < world.tiles.length; i++) {
+    if (world.tiles[i] !== T.CRACK) continue;
+    const cx = i % world.w, cy = (i / world.w) | 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const d = Math.abs(dx) + Math.abs(dy), x = cx + dx, y = cy + dy;
+      if (d === 0 || d > 2 || x < 0 || y < 0 || x >= world.w || y >= world.h) continue;
+      const n = y * world.w + x, k = 1 - AIR.crackPull / d;
+      world.air.fresh[n] *= k;
+      world.air.stale[n] *= k;
+    }
+  }
 
   stepBuildings(game);
   if (game.t % 10 === 0) refreshJobs(game);

@@ -23,7 +23,7 @@ export function plan() {
   wallRow(24, 30, 9); wallRow(24, 30, 15, 27); wallCol(30, 10, 14);
   q.push(['scrubber', 29, 10], ['lamp', 28, 13], ['galley', 8, 12], ['plot', 25, 17], ['plot', 25, 20]);
   // north: the beacon hall, walled once there is coral to spare
-  q.push(['vat', 11, 6], ['vat', 27, 6]);
+  q.push(['vat', 11, 6], ['plot', 26, 5], ['plot', 9, 16], ['plot', 28, 17], ['crate', 12, 7]);
   wallRow(15, 22, 2); wallCol(15, 3, 5); wallCol(22, 3, 5); wallRow(15, 22, 6, 19);
   q.push(['beacon', 18, 3], ['lamp', 16, 5], ['bunk', 11, 10], ['plot', 27, 17]);
   return q;
@@ -64,9 +64,11 @@ export function setupShot(name, game, ui) {
     ui.hover = { x: 26, y: 17 };
     ui.ghostOk = true;
   } else if (name === 'air') {
-    pilot(game, at(8, 12), queue);
-    crackHull(game, 6 * game.world.w + 31);
-    for (let k = 0; k < 160; k++) step(game);
+    pilot(game, at(7, 10), queue);
+    // a quake opens the glass west of the dorm
+    crackHull(game, 12 * game.world.w + 1);
+    crackHull(game, 16 * game.world.w + 2);
+    for (let k = 0; k < 480; k++) step(game);
     ui.overlay = true;
     ui.selected = game.divers.find((d) => d.alive && d.breath < 60) ?? game.divers[2];
   } else if (name === 'night') {

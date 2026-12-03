@@ -91,11 +91,12 @@ function paintOutside(c, world, t) {
   }
 }
 
-/** Air colour for a breathability value: red when foul, amber when thin, sea-glass cyan when good. */
+/** Air colour for a breathability value: red when foul, amber when thin, sea-glass blue when good. */
 function airColor(b, a) {
-  if (b < 0.25) return `rgba(255,70,60,${a})`;
-  if (b < 0.5) return `rgba(255,190,70,${a * 0.8})`;
-  return `rgba(90,225,255,${a * 0.55})`;
+  if (b < 0.2) return `rgba(235,45,45,${a})`;
+  if (b < 0.45) return `rgba(255,${Math.round(90 + (b - 0.2) * 400)},40,${a * 0.9})`;
+  const t = Math.min(1, (b - 0.45) / 0.55);
+  return `rgba(${Math.round(120 - t * 100)},${Math.round(230 - t * 60)},${Math.round(210 + t * 45)},${a * (0.55 + t * 0.25)})`;
 }
 
 export function render(r, game, ui) {
@@ -136,7 +137,7 @@ export function render(r, game, ui) {
     const i = y * world.w + x, tt = world.tiles[i];
     if (tt !== T.SAND && tt !== T.DOOR && tt !== T.CRACK) continue;
     const b = breathability(world.air, i);
-    if (overlay) { c.fillStyle = airColor(b, 0.25 + (b < 0.5 ? 0.35 : b * 0.35)); c.fillRect(x * S, y * S, S, S); }
+    if (overlay) { c.fillStyle = airColor(b, 0.5); c.fillRect(x * S, y * S, S, S); if ((x + y) % 2 === 0 && b > 0.05) { c.fillStyle = 'rgba(255,255,255,0.10)'; c.beginPath(); c.arc(x * S + 12, y * S + 12, 2 + b * 4, 0, 6.3); c.fill(); } }
     else if (b < 0.5) { c.fillStyle = airColor(b, 0.22 * (1 - b)); c.fillRect(x * S, y * S, S, S); }
   }
 
@@ -283,7 +284,7 @@ function drawLegend(c, W) {
   c.fillStyle = 'rgba(8,24,36,0.88)'; roundRect(c, x, y, 184, 58, 8); c.fill();
   c.strokeStyle = '#e0ac52'; c.lineWidth = 1; roundRect(c, x + 0.5, y + 0.5, 183, 57, 8); c.stroke();
   c.fillStyle = '#e0ac52'; c.font = 'bold 11px Georgia, serif'; c.fillText('AIR VIEW  [O]', x + 10, y + 16);
-  const items = [['rgba(90,225,255,0.9)', 'Fresh'], ['rgba(255,190,70,0.9)', 'Thin'], ['rgba(255,70,60,0.9)', 'Foul']];
+  const items = [['rgba(30,220,235,0.9)', 'Fresh'], ['rgba(255,170,40,0.9)', 'Thin'], ['rgba(235,50,45,0.9)', 'Foul']];
   items.forEach(([col, name], k) => { c.fillStyle = col; c.fillRect(x + 10 + k * 58, y + 26, 14, 14); c.fillStyle = '#e9f3f2'; c.font = '11px sans-serif'; c.fillText(name, x + 28 + k * 58, y + 37); });
   c.fillStyle = '#8fb1b8'; c.font = '10px sans-serif'; c.fillText('Walls hold air. Hatches leak it open.', x + 10, y + 52);
 }

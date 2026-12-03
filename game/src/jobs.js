@@ -75,7 +75,7 @@ export function completeJob(game, j, diver) {
       game.roomsDirty = true;
       return `${diver.name} patched a hull crack.`;
     case 'harvest':
-      diver.carry = { kelp: 2 };
+      diver.carry = { kelp: 3 };
       j.b.growth = 0;
       return null;
     case 'fuel': {

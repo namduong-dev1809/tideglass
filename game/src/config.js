@@ -51,7 +51,8 @@ export const AIR = {
   vatEmit: 0.06,       // fresh air a fed Bloom Vat adds per tick (spread over its tiles)
   vatBurnTicks: 400,   // ticks of air per kelp loaded
   vatFuelMax: 4,
-  crackLeak: 0.35,     // share of air lost per tick on a crack tile
+  crackLeak: 0.9,      // share of air lost per tick on a crack tile
+  crackPull: 0.12,     // share pulled each tick from the tiles beside a crack
   scrubRate: 0.03,
   plotScrub: 0.004,
 };
