@@ -28,13 +28,14 @@ const CHAINS = [
   ['Sea food', [chip('b', 'trap', 'Fish Trap'), ar, chip('r', 'fish', 'Fish'), ar, chip('b', 'galley', 'Galley'), ar, chip('r', 'rations', 'Rations')]],
   ['Glass', [chip('r', 'coral', 'Dug coral'), ar, chip('b', 'kiln', 'Glass Kiln'), ar, chip('r', 'glass', 'Glass'), ar, '<span class="ch">Patch cracks</span>']],
   ['Coral', [chip('r', 'air', 'Fresh air'), ar, chip('b', 'nursery', 'Coral Nursery'), ar, chip('r', 'coral', 'Coral')]],
+  ['Trade', [chip('r', 'kelp', 'Spare kelp'), ar, '<span class="ch">Trade bell (every 2 days)</span>', ar, chip('r', 'glass', 'Glass'), '<span class="ar">/</span>', chip('r', 'pearls', 'Pearls')]],
   ['Rescue', [chip('r', 'pearls', 'Pearls'), '<span class="ar">+</span>', chip('r', 'glass', 'Glass'), '<span class="ar">+</span>', chip('r', 'coral', 'Coral'), ar, chip('b', 'beacon', 'Surface Beacon')]],
 ];
 
 const DANGERS = [
   ['Hull cracks', 'Quake Season. Each crack pulls the air out of the tiles around it.', 'Patch with 1 glass · Brace the dome (card) · idle divers sound the glass'],
   ['Foul air', 'Divers turn fresh air stale. Under 45% they drop work and run.', 'Bloom Vats · walls and hatches · kelp plots and lime scrubbers'],
-  ['Kelp squeeze', 'Kelp is food and air. Vats and the galley want the same leaf.', 'Kelp policy [K] · fish traps · more plots in stale air'],
+  ['Kelp squeeze', 'Kelp is food and air, and it rots in the store above 15.', 'Kelp policy [K] · fish traps · trade the surplus up the bell'],
   ['Murk Season', 'Silt halves kelp growth for four days.', 'Glow nets or short rations (card) · fish · stockpile in Bloom Tide'],
   ['Despair', 'Hunger, dark and rough sleep wear mood down to a breakdown.', 'Glow lamps · bunks in good air · cooked rations, not raw kelp'],
 ];
@@ -42,7 +43,7 @@ const DANGERS = [
 export function showAlmanac(el) {
   const counts = [
     [BUILD_ORDER.length, 'buildings'], [RESOURCES.length + 1, 'resources'], [CHAINS.length, 'chains'], [DANGERS.length, 'dangers'],
-    [SEASONS.length, 'seasons'], [3, 'choice cards'], [3, 'kelp policies'], [NAMES.length, 'named divers'],
+    [8, 'choice cards'], [5, 'bell trades'], [3, 'kelp policies'], [NAMES.length, 'named divers'],
   ];
   el.innerHTML = `
     <div class="ahead"><h2>THE DOME ALMANAC</h2><small>H or Esc to close</small></div>

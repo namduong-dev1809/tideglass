@@ -44,6 +44,7 @@ export function pilot(game, untilT, queue) {
     // this player braces the dome when the quake card comes and the coral is there
     if (game.choice?.title.startsWith('The trench') && game.stock.coral >= 8) choose(game, 0);
     if (game.choice?.title.startsWith('The diving bell')) choose(game, 0);
+    if (game.choice?.title === 'The trade bell' && game.t > game.choice.until - 400) choose(game, game.choice.options[0].can(game) ? 1 : 0);
     if (game.t % 40 === 0) {
       // the beacon goes up as soon as it is affordable
       const bq = queue.findIndex((q) => q[0] === 'beacon');
@@ -87,7 +88,8 @@ export function setupShot(name, game, ui) {
     ui.hover = { x: 26, y: 17 };
     ui.ghostOk = true;
     ui.cam = { z: 1.3, x: 545, y: 300 };
-    ui.selected = game.divers.find((d) => d.alive && d.job && d.x > 8 && d.x < 24 && d.y > 6 && d.y < 18) ?? null;
+    // the diver on a job nearest the middle of the view, so the card and tether show
+    ui.selected = game.divers.filter((d) => d.alive && d.job && d.path?.length).sort((a, b) => Math.hypot(a.x - 15, a.y - 12) - Math.hypot(b.x - 15, b.y - 12))[0] ?? null;
   } else if (name === 'air') {
     pilot(game, at(9, 12), queue);
     // a quake opens the glass west of the dorm

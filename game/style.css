@@ -30,13 +30,14 @@ main { display: grid; grid-template-columns: 960px 320px; min-height: 0; }
 #mapwrap { position: relative; width: 960px; height: 624px; overflow: hidden; }
 #map { display: block; cursor: crosshair; }
 
-#banner { position: absolute; left: 50%; transform: translateX(-50%); top: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; width: 560px; }
+#banner { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; pointer-events: none; z-index: 2; }
+#banner .alert { border-radius: 0 0 10px 10px; border-top: none; padding: 4px 16px; max-width: 920px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .alert { padding: 6px 12px; border-radius: 8px; font-weight: 700; background: #2a0d12e6; border: 1px solid var(--bad); color: #ffd9d4; box-shadow: 0 4px 14px #0008; }
 .alert.warn { background: #2b220ae6; border-color: var(--warn); color: #ffe9b8; }
 .alert.season { background: #0d2a3ae8; border: 2px solid var(--glass); color: #dff7ff; font-size: 13.5px; }
 .alert.good { background: #0c2b1ae6; border-color: var(--kelp); color: #d9ffe0; }
 
-#buildmenu { position: absolute; right: 8px; top: 8px; bottom: 8px; width: 214px; padding: 8px 8px 8px; border-radius: 12px; background: #0b1f2eef; border: 2px solid var(--brass); box-shadow: 0 10px 30px #000a; }
+#buildmenu { position: absolute; right: 8px; top: 34px; bottom: 8px; width: 214px; padding: 8px 8px 8px; border-radius: 12px; background: #0b1f2eef; border: 2px solid var(--brass); box-shadow: 0 10px 30px #000a; }
 #buildmenu h3 { margin: 0 0 6px; font: 700 15px Georgia, serif; color: var(--brass); display: flex; flex-direction: column; }
 #buildmenu h3 small { font: 11px "Trebuchet MS", sans-serif; color: var(--dim); }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }

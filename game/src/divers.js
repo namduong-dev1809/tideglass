@@ -156,7 +156,7 @@ export function stepDiver(game, d) {
   }
 
   // Work.
-  if (!d.job) pickJob(game, d, tx, ty);
+  if (!d.job && !(d.hold > game.t)) pickJob(game, d, tx, ty);
   if (d.job) {
     const j = d.job;
     if (d.path && d.path.length) { d.state = 'walk'; d.task = `${JOB_VERB[j.type]} (on the way)`; return walk(d); }
@@ -179,7 +179,7 @@ export function stepDiver(game, d) {
   d.state = 'idle';
   const atRim = rimTile(world, tx, ty);
   d.sounding = atRim && (!d.path || !d.path.length);
-  d.task = d.sounding ? 'Sounding the glass' : d.path && d.path.length ? 'Sounding the glass (on the way)' : 'Off shift';
+  d.task = d.hold > game.t ? 'Going where told' : d.sounding ? 'Sounding the glass' : d.path && d.path.length ? 'Sounding the glass (on the way)' : 'Off shift';
   if (d.path && d.path.length) return walk(d);
   if (game.rng.chance(atRim ? 0.004 : 0.03)) {
     const rim = [];
@@ -197,6 +197,27 @@ export function stepDiver(game, d) {
 function rimTile(world, x, y) {
   if (world.tiles[y * world.w + x] !== T.SAND) return false;
   return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => world.tiles[(y + dy) * world.w + x + dx] === T.HULL);
+}
+
+/** A direct order (right-click with a diver selected): take the job on that tile, or walk there. */
+export function orderDiver(game, d, x, y) {
+  if (!d.alive) return `${d.name} is lost`;
+  const tx = Math.round(d.x), ty = Math.round(d.y);
+  const job = [...game.jobs.values()].find((j) => x >= j.rect.x && x < j.rect.x + j.rect.w && y >= j.rect.y && y < j.rect.y + j.rect.h);
+  if (job) {
+    const path = findPath(game.world, tx, ty, goalRect(job.rect), 4000);
+    if (!path) return `${d.name} cannot reach that job`;
+    dropJob(d);
+    if (job.claimedBy && job.claimedBy !== d) { job.claimedBy.job = null; job.claimedBy.path = null; }
+    job.claimedBy = d; d.job = job; d.path = path; d.state = 'walk';
+    return null;
+  }
+  if (!game.world.walkable(x, y)) return 'Nowhere to stand there';
+  const path = findPath(game.world, tx, ty, (px, py) => px === x && py === y, 4000);
+  if (!path) return `${d.name} cannot get there`;
+  dropJob(d);
+  d.path = path; d.hold = game.t + 250; d.state = 'idle';
+  return null;
 }
 
 function pickJob(game, d, tx, ty) {

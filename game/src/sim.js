@@ -6,7 +6,7 @@ import { makeWorld, placeBuilding, canPlace, liveBuildings, findRooms, isOpen, r
 import { spreadAir, emit, scrub, breathability } from './air.js';
 import { makeJobBoard, refreshJobs } from './jobs.js';
 import { makeDiver, stepDiver } from './divers.js';
-import { offer, stepChoice, arrivalCard, murkCard, quakeCard } from './choices.js';
+import { offer, stepChoice, arrivalCard, murkCard, quakeCard, tradeCard } from './choices.js';
 
 export function newGame(seed = 1) {
   const rng = makeRng(seed);
@@ -18,11 +18,12 @@ export function newGame(seed = 1) {
     over: null, roomsDirty: true, shake: 0, nameIndex: 0, cracks: 0, doorOpen: new Uint8Array(world.w * world.h),
     sfx: () => {},
     pops: [], hist: [], policy: 'even', choice: null, mods: {},
-    chron: [], events: [],   // the whole run, an hour at a time, and its turning points: the end screen's chronicle
+    chron: [], events: [], pending: [], rot: 0,   // the whole run, an hour at a time, and its turning points: the end screen's chronicle
   };
   // floating "+3 kelp" numbers over the map where work pays off
   game.pop = (x, y, text, col) => game.pops.push({ x, y, text, col, t: game.t });
   // a choice card's effect while it lasts, else the default
+  game.addDiver = (x, y) => { if (game.nameIndex < NAMES.length) { const d = makeDiver(NAMES[game.nameIndex++], x, y, rng); game.divers.push(d); game.pop(x, y, `+ ${d.name}`, '#ffffff'); } };
   game.mod = (k, def) => (game.mods[k] && game.t < game.mods[k].until ? game.mods[k].v : def);
   game.log = (text, level = 'info') => {
     game.logLines.unshift({ text, level, day: day(game), hour: hourText(game) });
@@ -186,6 +187,11 @@ function stepEvents(game) {
   }
   if (dd === 6 && game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.27)) offer(game, murkCard(game));
   if (dd === 8 && game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.5)) offer(game, quakeCard(game));
+  // the trade bell calls every other afternoon
+  if (dd % 2 === 0 && dd < WIN_DAY && game.t % DAY_TICKS === Math.floor(DAY_TICKS * (15 / 24))) offer(game, tradeCard(game, dd / 2 - 1));
+  // kelp in store rots: 20% a day of whatever is above 15
+  game.rot += Math.max(0, game.stock.kelp - 15) * 0.2 / DAY_TICKS;
+  if (game.rot >= 1) { game.stock.kelp -= 1; game.rot -= 1; }
   // A new diver arrives by the bell.
   if (ARRIVAL_DAYS.includes(dd) && game.t % DAY_TICKS === Math.floor(DAY_TICKS * (10 / 24)) && game.nameIndex < NAMES.length) {
     offer(game, arrivalCard(game, NAMES[game.nameIndex++], 19, 21));

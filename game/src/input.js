@@ -55,7 +55,7 @@ export function bindInput(canvas, getGame, ui, actions) {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('mousedown', (e) => {
     actions.wake();
-    if (e.button === 2) { actions.tool('select'); return; }
+    if (e.button === 2) { if (ui.tool === 'select' && ui.selected) actions.orderAt(tileOf(e)); else actions.tool('select'); return; }
     const tile = tileOf(e);
     if (ui.tool === 'select') return actions.selectAt(tile);
     dragging = true;

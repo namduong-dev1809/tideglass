@@ -137,7 +137,8 @@ export function updateHud(hud, game, ui) {
   $('log').innerHTML = `<h4>Colony log</h4>` + game.logLines.slice(0, 7).map((l) => `<div class="${l.level}"><em>D${l.day} ${l.hour}</em> ${l.text}</div>`).join('');
 
   // alerts: the newest few, for a while
-  const recent = game.alerts.filter((a) => game.t - a.t < (a.life ?? 600)).slice(0, 3);
+  const recent = game.alerts.filter((a) => game.t - a.t < (a.life ?? 600)).slice(0, 1);
+  $('banner').hidden = !!ui.almanac || !!game.over;
   $('banner').innerHTML = recent.map((a) => `<div class="alert ${a.level}">${a.text}</div>`).join('');
   $('hint').innerHTML = toolHint(ui);
 }
@@ -213,5 +214,6 @@ function toolHint(ui) {
   if (BUILDINGS[ui.tool]) return `<b>Placing ${BUILDINGS[ui.tool].name}</b>: click the map (walls: drag). Right-click or Esc to stop.<br>${BUILDINGS[ui.tool].desc}`;
   if (ui.tool === 'dig') return '<b>Dig</b>: click or drag over coral rock. Divers dig it for coral; pearl seams give pearls.<br>Dig from the edge in: a red ✕ mark is buried where no diver can reach it yet.';
   if (ui.tool === 'cancel') return '<b>Cancel</b>: click a blueprint or dig mark to remove it (costs refunded).';
+  if (ui.selected) return `<b>${ui.selected.name}</b> selected: <b>right-click</b> a job to give it to them, or a tile to send them there. Esc lets go.<br>Air spreads tile by tile. Walls keep it, hatches leak it, cracks bleed it into the sea.`;
   return '<b>Space</b> pause · <b>1 2 3</b> speed · <b>B</b> build · <b>D</b> dig · <b>O</b> air view · click a diver or building to inspect.<br>Air spreads tile by tile. Walls keep it, hatches leak it, cracks bleed it into the sea.';
 }
