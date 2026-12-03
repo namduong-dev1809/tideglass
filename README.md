@@ -1,0 +1,37 @@
+# TIDEGLASS
+
+A seabed colony sim for the desktop browser, played with mouse and keyboard. Six divers wake under a glass dome on the sea floor with twelve days until the relief sub comes. Light the Surface Beacon before Day 12 and keep everyone breathing.
+
+**The twist: air spreads tile by tile.** Bloom Vats burn kelp and breathe out fresh air, which flows into neighbouring tiles. Walls hold it, hatches leak it while they stand open, divers turn it stale, and kelp plots drink the stale air back. Quakes crack the dome, and every crack pulls the air out into the sea until a diver patches it with glass.
+
+Kelp is both food and air. The galley and the vats fight over every leaf, and that fight gets harder in Murk Season.
+
+## Play
+
+```bash
+node serve.ts
+```
+
+Then open http://localhost:8080. No build step, no network.
+
+| Input | Action |
+| --- | --- |
+| B, then 1–0 or - | Build menu: walls, hatches, bunks, kelp plots, Bloom Vats, galley, glass kiln, scrubber, lamps, crates, beacon |
+| D | Dig coral rock (coral; pearl seams give pearls) |
+| X | Cancel a blueprint or dig mark |
+| O | Air view: fresh, thin and foul air per tile |
+| Space, 1 2 3 | Pause, speed 1×, 3×, 8× |
+| Click | Inspect a diver, building or tile |
+| R | Dive again after the end |
+
+## How a colony fails
+
+The air runs out first. Either the vats starve because the galley ate the kelp, or a room is sealed with no vat in it, or a crack opens when there is no glass to patch it. Divers who are short of air drop their work and run for better air. If they can't reach it, they collapse. The goal box always names the next thing to fix.
+
+## Code
+
+`game/src/`: `sim.js` runs the colony (clock, seasons, cracks, arrivals, win/loss). `air.js` is the air field. `world.js` holds the tile grid and finds rooms by flood fill. `divers.js` covers needs and behaviour, `jobs.js` the job board, `pathfind.js` the paths. `render.js` and `sprites.js` draw everything (all art is canvas code), `hud.js` and `input.js` handle the interface, `audio.js` makes WebAudio sound, and `shots.js` holds the screenshot scenes (`?shot=build|air|night|end`).
+
+`tools/simcheck.mjs` runs the colony headless for balance checks. `tools/shoot.sh` renders the screenshots in headless Chrome.
+
+MIT licence.
