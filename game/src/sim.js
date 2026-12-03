@@ -6,6 +6,7 @@ import { makeWorld, placeBuilding, canPlace, liveBuildings, findRooms, isOpen, r
 import { spreadAir, emit, scrub } from './air.js';
 import { makeJobBoard, refreshJobs } from './jobs.js';
 import { makeDiver, stepDiver } from './divers.js';
+import { offer, stepChoice, arrivalCard, murkCard, quakeCard } from './choices.js';
 
 export function newGame(seed = 1) {
   const rng = makeRng(seed);
@@ -16,7 +17,12 @@ export function newGame(seed = 1) {
     divers: [], jobs: makeJobBoard(), logLines: [], alerts: [], grief: 0,
     over: null, roomsDirty: true, shake: 0, nameIndex: 0, cracks: 0, doorOpen: new Uint8Array(world.w * world.h),
     sfx: () => {},
+    pops: [], hist: [], policy: 'even', choice: null, mods: {},
   };
+  // floating "+3 kelp" numbers over the map where work pays off
+  game.pop = (x, y, text, col) => game.pops.push({ x, y, text, col, t: game.t });
+  // a choice card's effect while it lasts, else the default
+  game.mod = (k, def) => (game.mods[k] && game.t < game.mods[k].until ? game.mods[k].v : def);
   game.log = (text, level = 'info') => {
     game.logLines.unshift({ text, level, day: day(game), hour: hourText(game) });
     game.logLines.length = Math.min(game.logLines.length, 40);
@@ -123,6 +129,10 @@ export function step(game) {
   if (game.t % 10 === 0) refreshJobs(game);
   for (const d of game.divers) stepDiver(game, d);
   stepEvents(game);
+  stepChoice(game);
+  // the store an hour at a time over the last day: the top bar's per-day rates
+  if (game.t % 100 === 0) { game.hist.push({ t: game.t, ...game.stock }); if (game.hist.length > 25) game.hist.shift(); }
+  if (game.pops.length && game.t - game.pops[0].t > 160) game.pops.shift();
   game.grief = Math.max(0, game.grief - 0.002);
   game.shake = Math.max(0, game.shake - 1);
 }
@@ -142,7 +152,7 @@ function stepBuildings(game) {
     } else if (b.kind === 'plot') {
       let stale = 0;
       for (const i of tiles) stale += scrub(world.air, i, AIR.plotScrub);
-      b.growth = Math.min(1, b.growth + (s.kelpGrowth * (1 + stale * 60)) / (DAY_TICKS * 0.6));
+      b.growth = Math.min(1, b.growth + (s.kelpGrowth * game.mod('growMul', 1) * (1 + stale * 60)) / (DAY_TICKS * 0.6));
     } else if (b.kind === 'scrubber' && stock.coral > 0) {
       for (const i of tiles) b.burn += scrub(world.air, i, AIR.scrubRate);
       if (b.burn > 25) { b.burn = 0; stock.coral -= 1; }
@@ -154,19 +164,18 @@ function stepEvents(game) {
   const { world } = game;
   const dd = day(game), h = hourOf(game), s = season(game);
   // Hull cracks: more often every day, most in Quake Season.
-  const perDay = s.crackEvery === 0 ? 0.25 : (0.6 + dd * 0.12) / s.crackEvery;
+  const perDay = (s.crackEvery === 0 ? 0.25 : (0.6 + dd * 0.12) / s.crackEvery) * game.mod('crackMul', 1);
   if (dd > 1 && game.rng.chance(perDay / DAY_TICKS)) crackHull(game);
   // A new season announces itself at dawn of its first day.
   if (game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.25) && (dd - 1) % 4 === 0) {
     game.log(s.banner, 'season');
     game.alerts[0].life = 1300;
   }
+  if (dd === 6 && game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.27)) offer(game, murkCard(game));
+  if (dd === 8 && game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.5)) offer(game, quakeCard(game));
   // A new diver arrives by the bell.
   if (ARRIVAL_DAYS.includes(dd) && game.t % DAY_TICKS === Math.floor(DAY_TICKS * (10 / 24)) && game.nameIndex < NAMES.length) {
-    const d = makeDiver(NAMES[game.nameIndex++], 19, 21, game.rng);
-    game.divers.push(d);
-    game.log(`The diving bell brings ${d.name}, a ${d.skill.toLowerCase()}. One more mouth, one more pair of lungs.`, 'warn');
-    game.sfx('bell');
+    offer(game, arrivalCard(game, NAMES[game.nameIndex++], 19, 21));
   }
   const alive = aliveDivers(game).length;
   if (alive === 0) return end(game, false, 'Every diver is lost. The dome falls silent.');

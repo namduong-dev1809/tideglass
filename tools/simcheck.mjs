@@ -4,6 +4,7 @@ import { DAY_TICKS } from '../game/src/config.js';
 import { breathability } from '../game/src/air.js';
 const seed = Number(process.argv[2] ?? 1), plan = process.argv[3] === 'plan';
 const g = newGame(seed);
+if (process.argv[4]) g.policy = process.argv[4];
 if (plan) {
   // A simple player: a kiln, a second vat, scrubber, plots and digging toward the beacon.
   for (const [k, x, y] of [['kiln', 25, 11], ['plot', 22, 17], ['plot', 13, 17], ['bunk', 20, 13], ['bunk', 21, 13], ['plot', 10, 12], ['plot', 27, 17], ['scrubber', 20, 14]]) console.log(k, orderBuild(g, k, x, y));
@@ -14,7 +15,7 @@ while (!g.over && g.t < DAY_TICKS * 13) {
   step(g);
   if (plan && g.t % 600 === 0) {
     if (g.stock.glass >= 2 && g.stock.coral >= 4 && g.world.buildings.filter(b=>b.kind==='vat'&&!b.dead).length < 2) console.log('vat', orderBuild(g, 'vat', 25, 14));
-    if (!g.world.buildings.some(b=>b.kind==='beacon') && g.stock.glass>=6 && g.stock.coral>=10 && g.stock.pearls>=3) console.log('beacon', orderBuild(g,'beacon',18,5));
+    if (!g.world.buildings.some(b=>b.kind==='beacon') && g.stock.glass>=10 && g.stock.coral>=16 && g.stock.pearls>=6) console.log('beacon', orderBuild(g,'beacon',18,5));
   }
   if (day(g) !== last) {
     last = day(g);

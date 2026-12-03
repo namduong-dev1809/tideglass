@@ -89,3 +89,25 @@ main { display: grid; grid-template-columns: 960px 320px; min-height: 0; }
 .tool.on { border: 2px solid var(--brass); background: #1d4a5f; box-shadow: 0 0 12px #e0ac5255; }
 #hint { flex: 1; font-size: 12.5px; color: #cfe3e6; line-height: 1.5; }
 #hint b { color: var(--brass); }
+
+/* per-day rates in the resource chips */
+.chip .rt { font-style: normal; font-weight: 700; font-size: 10px; margin-left: 2px; }
+.chip .rt.up { color: var(--kelp); } .chip .rt.down { color: var(--bad); }
+#goal .fc { margin-top: 4px; color: #ffb3a8; font-weight: 700; font-size: 12px; }
+
+/* kelp policy: food or air */
+#policy { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--edge); background: #0a1c2a; }
+#policy span { font-size: 11px; color: var(--kelp); font-weight: 700; } #policy small { color: var(--brass); }
+#policy button { padding: 3px 10px; border-radius: 6px; border: 1px solid var(--edge); background: #10304a; font-size: 11.5px; font-weight: 700; text-align: left; }
+#policy button.on { background: var(--kelp); color: #08210f; border-color: #b9f5c0; }
+
+/* choice card over the map's lower left */
+#choice { position: absolute; left: 10px; bottom: 10px; width: 330px; padding: 9px 10px; border-radius: 12px; background: #0b1f2ef2; border: 2px solid var(--warn); box-shadow: 0 10px 30px #000a; }
+#choice h4 { margin: 0 0 4px; font: 700 15px Georgia, serif; color: var(--warn); display: flex; justify-content: space-between; align-items: baseline; }
+#choice h4 small { font: 11px sans-serif; color: var(--dim); }
+#choice p { margin: 0 0 7px; font-size: 12px; color: #d8e9ec; }
+#choice button { display: block; width: 100%; text-align: left; margin-top: 5px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--edge); background: #10304a; }
+#choice button:hover { border-color: var(--warn); }
+#choice button b { display: block; font-size: 12.5px; color: #fff; }
+#choice button span { font-size: 11px; color: var(--glass); }
+#choice button.no { opacity: .55; } #choice button.no span { color: var(--bad); }

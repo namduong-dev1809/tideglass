@@ -60,7 +60,7 @@ function carveDome(world, rng) {
   for (let i = 0; i < w * h; i++) if (tiles[i] === T.ROCK) rock.push(i);
   let ore = 0;
   for (let i = 0; i < w * h; i++) if (tiles[i] === T.ORE) ore++;
-  while (ore < 6 && rock.length) { tiles[rock.splice(rng.int(rock.length), 1)[0]] = T.ORE; ore++; }
+  while (ore < 8 && rock.length) { tiles[rock.splice(rng.int(rock.length), 1)[0]] = T.ORE; ore++; }
   for (let i = 0; i < w * h; i++) if (TILE_INFO[tiles[i]].open) world.air.fresh[i] = 0.85;
 }
 

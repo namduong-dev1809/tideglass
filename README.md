@@ -8,7 +8,7 @@ A seabed colony sim for the desktop browser, played with mouse and keyboard. Six
 
 **The twist: air spreads tile by tile.** Bloom Vats burn kelp and breathe out fresh air, which flows into neighbouring tiles. Walls hold it, hatches leak it while they stand open, divers turn it stale, and kelp plots drink the stale air back. Quakes crack the dome, and every crack pulls the air out into the sea until a diver patches it with glass.
 
-Kelp is both food and air. The galley and the vats fight over every leaf, and that fight gets harder in Murk Season.
+Kelp is both food and air. The galley and the vats fight over every leaf, and that fight gets harder in Murk Season. A standing **kelp policy** (Air first, Even, Food first) decides who gets it, and **choice cards** ask you to pay now for later: take in a new diver or fill the diving bell with supplies, hang glow nets or cut rations in the murk, brace the dome before the quakes. Floating numbers show where work pays off, the top bar shows each store's change per day, and red callouts pin the next failure to the map: a vat about to run dry, a crack bleeding air.
 
 ## Play
 
@@ -24,6 +24,8 @@ Then open http://localhost:8080. No build step, no network.
 | D | Dig coral rock (coral; pearl seams give pearls) |
 | X | Cancel a blueprint or dig mark |
 | O | Air view: fresh, thin and foul air per tile |
+| K | Kelp policy: Air first, Even, Food first |
+| 1, 2 | Answer a choice card (when the build menu is closed) |
 | Space, 1 2 3 | Pause, speed 1×, 3×, 8× |
 | Click | Inspect a diver, building or tile |
 | R | Dive again after the end |
@@ -34,7 +36,7 @@ The air runs out first. Either the vats starve because the galley ate the kelp, 
 
 ## Code
 
-`game/src/`: `sim.js` runs the colony (clock, seasons, cracks, arrivals, win/loss). `air.js` is the air field. `world.js` holds the tile grid and finds rooms by flood fill. `divers.js` covers needs and behaviour, `jobs.js` the job board, `pathfind.js` the paths. `render.js` and `sprites.js` draw everything (all art is canvas code), `hud.js` and `input.js` handle the interface, `audio.js` makes WebAudio sound, and `shots.js` holds the screenshot scenes (`?shot=build|air|night|end`).
+`game/src/`: `sim.js` runs the colony (clock, seasons, cracks, arrivals, win/loss). `choices.js` holds the choice cards and their effects. `air.js` is the air field. `world.js` holds the tile grid and finds rooms by flood fill. `divers.js` covers needs and behaviour, `jobs.js` the job board, `pathfind.js` the paths. `render.js` and `sprites.js` draw everything (all art is canvas code), `hud.js` and `input.js` handle the interface, `audio.js` makes WebAudio sound, and `shots.js` holds the screenshot scenes (`?shot=build|air|night|end`).
 
 `tools/simcheck.mjs` runs the colony headless for balance checks. `tools/shoot.sh` renders the screenshots in headless Chrome.
 

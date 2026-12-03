@@ -7,6 +7,7 @@ import { makeHud, updateHud } from './hud.js';
 import { bindInput } from './input.js';
 import { startAudio, playCue } from './audio.js';
 import { setupShot } from './shots.js';
+import { choose } from './choices.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') ?? 7);
@@ -35,6 +36,15 @@ const actions = {
   selectDiver(i) { ui.selected = game.divers[i]; },
   toast(text) { game.alerts.unshift({ text, level: 'warn', t: game.t - 450 }); },
   sound: playCue,
+  policy(id) {
+    const order = ['air', 'even', 'food'];
+    game.policy = id ?? order[(order.indexOf(game.policy) + 1) % 3];
+    playCue('click');
+  },
+  choose(k) {
+    const why = choose(game, k);
+    if (why) actions.toast(why); else playCue('place');
+  },
   wake() {
     startAudio();
     if (!ui.started) { ui.started = true; document.getElementById('title').hidden = true; }

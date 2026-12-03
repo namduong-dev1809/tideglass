@@ -41,7 +41,7 @@ export const BUILDINGS = {
   scrubber: { name: 'Lime Scrubber', key: '8', size: [1, 1], cost: { coral: 3, glass: 1 }, work: 30, desc: 'Eats stale air, uses coral dust.' },
   crate: { name: 'Supply Crate', key: '-', size: [1, 1], cost: { coral: 2 }, work: 15, desc: 'Divers haul what they dig and harvest to the nearest crate.' },
   lamp: { name: 'Glow Lamp', key: '9', size: [1, 1], cost: { glass: 1 }, work: 12, desc: 'Light lifts the mood of divers nearby.' },
-  beacon: { name: 'Surface Beacon', key: '0', size: [2, 2], cost: { coral: 10, glass: 6, pearls: 3 }, work: 90, desc: 'Lights the way for the relief sub. Needed to win.' },
+  beacon: { name: 'Surface Beacon', key: '0', size: [2, 2], cost: { coral: 16, glass: 10, pearls: 6 }, work: 90, desc: 'Lights the way for the relief sub. Needed to win.' },
 };
 export const BUILD_ORDER = ['wall', 'door', 'bunk', 'plot', 'vat', 'galley', 'kiln', 'scrubber', 'lamp', 'crate', 'beacon'];
 

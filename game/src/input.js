@@ -55,8 +55,10 @@ export function bindInput(canvas, getGame, ui, actions) {
     if (k === 'x') return actions.tool('cancel');
     if (k === 'o') return actions.tool('overlay');
     if (k === 'r' && getGame().over) return actions.restart();
+    if (k === 'k') return actions.policy();
     if (/^[0-9]$/.test(k)) {
-      if (ui.buildOpen) {
+      if (!ui.buildOpen && getGame().choice && (k === '1' || k === '2')) actions.choose(Number(k) - 1);
+      else if (ui.buildOpen) {
         const kind = BUILD_ORDER.find((b) => BUILDINGS[b].key === k);
         if (kind) actions.tool(kind);
       } else if (k >= '1' && k <= '3') actions.speed(Number(k));

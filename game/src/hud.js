@@ -1,6 +1,6 @@
 // The DOM around the map: top bar (clock, season, resources), the goal and next-step box, the
 // diver roster with needs bars, the inspector, the colony log, the tool bar and the build menu.
-import { RESOURCES, BUILDINGS, BUILD_ORDER, WIN_DAY, T, SPEEDS } from './config.js';
+import { RESOURCES, BUILDINGS, BUILD_ORDER, WIN_DAY, T, SPEEDS, DAY_TICKS } from './config.js';
 import { drawIcon, drawBuildingIcon } from './sprites.js';
 import { day, hourText, season, aliveDivers } from './sim.js';
 import { breathability } from './air.js';
@@ -18,10 +18,10 @@ export function makeHud(ui, actions) {
     el.className = `chip ${r.id}`;
     el.append(icon(r.id));
     const box = document.createElement('div');
-    box.innerHTML = `<span class="l">${r.name}</span><span class="n">0</span>`;
+    box.innerHTML = `<span class="l">${r.name} <i class="rt"></i></span><span class="n">0</span>`;
     el.append(box);
     res.append(el);
-    chips[r.id] = { el, n: box.querySelector('.n') };
+    chips[r.id] = { el, n: box.querySelector('.n'), rt: box.querySelector('.rt') };
   }
   // speed buttons
   const sp = $('speed');
@@ -65,8 +65,20 @@ export function makeHud(ui, actions) {
     cards.append(b);
     cardEls[kind] = b;
   }
+  // kelp policy: food or air, the standing answer to the twist
+  const pol = $('policy');
+  pol.innerHTML = '<span>Kelp goes to <small>[K]</small></span>';
+  const polEls = {};
+  for (const [id, name, tip] of [['air', 'Air first', 'Vats are topped up early; the galley cooks only from a surplus.'], ['even', 'Even', 'Vats refill when low; the galley keeps one load per vat.'], ['food', 'Food first', 'Vats run dry before they get a leaf; the galley cooks whenever it can.']]) {
+    const b = document.createElement('button');
+    b.textContent = name; b.title = tip;
+    b.onclick = () => actions.policy(id);
+    pol.append(b);
+    polEls[id] = b;
+  }
+  $('choice').onclick = (e) => { const b = e.target.closest('button'); if (b) actions.choose(Number(b.dataset.k)); };
   $('roster').onclick = (e) => { const row = e.target.closest('.dv'); if (row) actions.selectDiver(Number(row.dataset.i)); };
-  return { chips, toolEls, cardEls, speedEls: [...sp.children] };
+  return { chips, toolEls, cardEls, polEls, speedEls: [...sp.children] };
 }
 
 export function updateHud(hud, game, ui) {
@@ -79,7 +91,21 @@ export function updateHud(hud, game, ui) {
   const alive = aliveDivers(game).length;
   set(hud.chips.air, `${airPct}%`, airPct < 45);
   set(hud.chips.pop, `${alive}/${game.divers.length}`, alive < game.divers.length);
-  for (const r of RESOURCES) set(hud.chips[r.id], stock[r.id], (r.id === 'kelp' && stock.kelp < 3) || (r.id === 'glass' && stock.glass < 1 && game.cracks > 0) || (r.id === 'rations' && stock.rations < alive));
+  const rates = perDay(game);
+  for (const r of RESOURCES) {
+    set(hud.chips[r.id], stock[r.id], (r.id === 'kelp' && stock.kelp < 3) || (r.id === 'glass' && stock.glass < 1 && game.cracks > 0) || (r.id === 'rations' && stock.rations < alive));
+    const v = rates?.[r.id];
+    hud.chips[r.id].rt.textContent = v == null || v === 0 ? '' : `${v > 0 ? '+' : '−'}${Math.abs(v)}/d`;
+    hud.chips[r.id].rt.className = `rt ${v < 0 ? 'down' : 'up'}`;
+  }
+  for (const [id, el] of Object.entries(hud.polEls)) el.classList.toggle('on', game.policy === id);
+  const ch = game.choice, cel = $('choice');
+  cel.hidden = !ch;
+  if (ch && cel.dataset.key !== `${ch.title}${ch.until}${stock.glass}${stock.coral}`) {
+    cel.dataset.key = `${ch.title}${ch.until}${stock.glass}${stock.coral}`;
+    cel.innerHTML = `<h4>${ch.title}<small>${Math.max(0, Math.round(((ch.until - game.t) / DAY_TICKS) * 24))}h to decide</small></h4><p>${ch.text}</p>` +
+      ch.options.map((o, k) => { const no = o.can?.(game); return `<button data-k="${k}" ${no ? 'class="no"' : ''}><b>[${k + 1}] ${o.label}</b><span>${no ?? o.note}</span></button>`; }).join('');
+  }
   hud.speedEls.forEach((b, k) => b.classList.toggle('on', k === ui.speed));
   for (const [id, el] of Object.entries(hud.toolEls)) el.classList.toggle('on', id === 'overlay' ? ui.overlay : id === 'build' ? ui.buildOpen : ui.tool === id);
   for (const [kind, el] of Object.entries(hud.cardEls)) {
@@ -93,8 +119,9 @@ export function updateHud(hud, game, ui) {
 
   // goal and next step
   const beacon = liveBuildings(world).find((b) => b.kind === 'beacon');
-  const goalLine = beacon?.built ? 'Beacon lit. Hold on until the sub arrives.' : beacon ? `Beacon going up: ${Math.round(beacon.progress * 100)}%` : `Pearls ${stock.pearls}/3 · Glass ${stock.glass}/6 · Coral ${stock.coral}/10`;
-  $('goal').innerHTML = `<h4>Goal <small>${Math.max(0, WIN_DAY - day(game))} days left</small></h4><div class="obj">Light the Surface Beacon before Day ${WIN_DAY} and keep your divers breathing.</div><div>${goalLine}</div><div class="next">▶ ${nextStep(game, airPct)}</div>`;
+  const goalLine = beacon?.built ? 'Beacon lit. Hold on until the sub arrives.' : beacon ? `Beacon going up: ${Math.round(beacon.progress * 100)}%` : `Beacon needs: Pearls ${stock.pearls}/${BUILDINGS.beacon.cost.pearls} · Glass ${stock.glass}/${BUILDINGS.beacon.cost.glass} · Coral ${stock.coral}/${BUILDINGS.beacon.cost.coral}`;
+  const fc = forecast(game, rates);
+  $('goal').innerHTML = `<h4>Goal <small>${Math.max(0, WIN_DAY - day(game))} days left</small></h4><div class="obj">Light the Surface Beacon before Day ${WIN_DAY} and keep your divers breathing.</div><div>${goalLine}</div><div class="next">▶ ${nextStep(game, airPct)}</div>${fc ? `<div class="fc">⚠ ${fc}</div>` : ''}`;
 
   // roster
   $('roster').innerHTML = `<h4>Divers <small>${alive} alive · click to follow</small></h4>` + game.divers.map((d, i) => {
@@ -121,9 +148,27 @@ function set(chip, value, low) {
 }
 const bar = (v, col) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v))}%;background:${col}"></i></div>`;
 
+/** Net change of each store per day, from the hourly history (null until 4 hours are in). */
+function perDay(game) {
+  const h = game.hist;
+  if (h.length < 5) return null;
+  const a = h[0], b = h[h.length - 1], k = DAY_TICKS / (b.t - a.t);
+  return Object.fromEntries(Object.keys(game.stock).map((r) => [r, Math.round((b[r] - a[r]) * k)]));
+}
+
+/** The worst store that is falling, and when it runs out. */
+function forecast(game, rates) {
+  if (!rates) return null;
+  const food = rates.kelp + rates.rations;
+  if (rates.kelp < 0 && game.stock.kelp / -rates.kelp < 2) return `Kelp ${rates.kelp}/day: the vats and the galley empty the store in ${(game.stock.kelp / -rates.kelp).toFixed(1)} days.`;
+  if (food < 0 && (game.stock.kelp + game.stock.rations) / -food < 2.5) return `Food ${food}/day: rations and kelp run out in ${((game.stock.kelp + game.stock.rations) / -food).toFixed(1)} days.`;
+  return null;
+}
+
 /** The one most useful thing to do now, as the goal box's next step. */
 function nextStep(game, airPct) {
   const { world, stock } = game;
+  if (game.choice) return `Answer the card on the map: ${game.choice.title.toLowerCase()} (keys 1, 2).`;
   const has = (k) => liveBuildings(world).some((b) => b.kind === k);
   const cracks = world.tiles.some((t) => t === T.CRACK);
   if (cracks && stock.glass < 1) return has('kiln') ? 'A crack is leaking and there is no glass: the kiln needs coral.' : 'A crack is leaking! Build a Glass Kiln (7) to make glass for patches.';
@@ -131,7 +176,7 @@ function nextStep(game, airPct) {
   if (airPct < 45) return 'Air is thin. Feed the Bloom Vat kelp, build another (5), or wall rooms in.';
   if (stock.kelp + stock.rations < aliveDivers(game).length * 2) return 'Food is short: plant more Kelp Plots (4). Vats burn kelp too.';
   if (!has('kiln')) return 'Build a Glass Kiln (7): glass patches cracks and raises the Beacon.';
-  if (stock.pearls < 3) return 'Dig pearl seams (white specks in coral) with Dig [D]: the Beacon needs 3.';
+  if (stock.pearls < BUILDINGS.beacon.cost.pearls) return `Dig pearl seams (white specks in coral) with Dig [D]: the Beacon needs ${BUILDINGS.beacon.cost.pearls}.`;
   if (!has('beacon')) return 'You can afford the Surface Beacon (0). Place it.';
   return 'Keep the vats fed and the rooms sealed until the sub comes.';
 }

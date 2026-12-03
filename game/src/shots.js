@@ -42,7 +42,8 @@ export function pilot(game, untilT, queue) {
     if (game.t % 40 === 0) {
       // the beacon goes up as soon as it is affordable
       const bq = queue.findIndex((q) => q[0] === 'beacon');
-      if (bq >= 0 && !orderBuild(game, 'beacon', queue[bq][1], queue[bq][2])) queue.splice(bq, 1);
+      // this player builds up the dome first and raises the beacon from Day 6
+      if (bq >= 0 && game.t >= 5 * DAY_TICKS && !orderBuild(game, 'beacon', queue[bq][1], queue[bq][2])) queue.splice(bq, 1);
       for (let k = 0; k < 6 && queue.length; k++) {
         const [kind, x, y] = queue[0];
         // keep a reserve for hull patches and the kiln

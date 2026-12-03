@@ -31,9 +31,9 @@ export function refreshJobs(game) {
     if (!b.built) { want.push(job(`build:${b.id}`, 'build', bRect(b), BUILDINGS[b.kind].work, { b })); continue; }
     if (b.kind === 'plot' && b.growth >= 1) want.push(job(`harvest:${b.id}`, 'harvest', bRect(b), 25, { b }));
     else if (b.kind === 'plot' && b.growth < 0.8 && (b.tendedUntil ?? 0) < game.t) want.push(job(`tend:${b.id}`, 'tend', bRect(b), 60, { b }));
-    if (b.kind === 'vat' && b.fuel <= 1 && stock.kelp >= 1) want.push(job(`fuel:${b.id}`, 'fuel', bRect(b), 15, { b }));
+    if (b.kind === 'vat' && b.fuel <= VAT_REFILL[game.policy] && stock.kelp >= 1) want.push(job(`fuel:${b.id}`, 'fuel', bRect(b), 15, { b }));
     if (b.kind === 'galley' && stock.kelp >= 2 && stock.rations < pop * 3 && kelpForCooking(game)) want.push(job(`cook:${b.id}`, 'cook', bRect(b), 50, { b }));
-    if (b.kind === 'kiln' && stock.coral >= 8 && stock.glass < 8) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
+    if (b.kind === 'kiln' && stock.coral >= 8 && stock.glass < 12) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
   }
   const keep = new Set(want.map((j) => j.key));
   for (const [key, j] of jobs) {
@@ -45,10 +45,17 @@ export function refreshJobs(game) {
   for (const j of want) if (!jobs.has(j.key)) jobs.set(j.key, j);
 }
 
-/** The galley leaves kelp for the vats: it cooks only while the store holds more than one load per vat. */
+// The kelp policy, the player's standing answer to "food or air?":
+// air first tops the vats up early and the galley cooks only from a surplus; food first lets a
+// vat run empty before it is fed one leaf at a time, and the galley cooks whenever it can.
+const VAT_REFILL = { air: 2, even: 1, food: 0 };
+const VAT_LOAD = { air: AIR.vatFuelMax, even: AIR.vatFuelMax, food: 1 };
+const COOK_RESERVE = { air: 4, even: 1, food: 0 };
+
+/** The galley leaves kelp for the vats, as much as the policy asks. */
 function kelpForCooking(game) {
   const vats = liveBuildings(game.world).filter((b) => b.kind === 'vat' && b.built).length;
-  return game.stock.kelp - 2 >= vats;
+  return game.stock.kelp - 2 >= vats * COOK_RESERVE[game.policy];
 }
 
 /** Apply a finished job's effect. Returns a short log line or null. */
@@ -58,6 +65,7 @@ export function completeJob(game, j, diver) {
     case 'dig':
     case 'mine': {
       const ore = world.tiles[j.tile] === T.ORE;
+      pop(game, j, ore ? '+1 pearl +1 coral' : '+2 coral', ore ? '#f4eedd' : '#ef8a8a');
       world.tiles[j.tile] = T.SAND;
       world.digOrders.delete(j.tile);
       game.roomsDirty = true;
@@ -72,16 +80,20 @@ export function completeJob(game, j, diver) {
       if (stock.glass < 1) return null;
       stock.glass -= 1;
       world.tiles[j.tile] = T.HULL;
+      pop(game, j, 'Sealed · −1 glass', '#9fe6ff');
       game.roomsDirty = true;
       return `${diver.name} patched a hull crack.`;
     case 'harvest':
       diver.carry = { kelp: 3 };
+      pop(game, j, '+3 kelp', '#6fcf7a');
       j.b.growth = 0;
       return null;
     case 'fuel': {
-      const n = Math.min(stock.kelp, AIR.vatFuelMax - j.b.fuel);
+      const n = Math.min(stock.kelp, VAT_LOAD[game.policy] - j.b.fuel, AIR.vatFuelMax - j.b.fuel);
+      if (n <= 0) return null;
       stock.kelp -= n;
       j.b.fuel += n;
+      pop(game, j, `−${n} kelp → +${(n * AIR.vatBurnTicks * 24) / 2400}h air`, '#9fe6ff');
       return null;
     }
     case 'tend':
@@ -90,14 +102,19 @@ export function completeJob(game, j, diver) {
       return null;
     case 'cook':
       if (stock.kelp < 2) return null;
+      const y = game.mod('cookYield', 3);
       stock.kelp -= 2;
-      stock.rations += 3;
+      stock.rations += y;
+      pop(game, j, `−2 kelp → +${y} rations`, '#f2b25c');
       return null;
     case 'fire':
       if (stock.coral < 2) return null;
       stock.coral -= 2;
       diver.carry = { glass: 1 };
+      pop(game, j, '+1 glass', '#9fe6ff');
       return null;
   }
   return null;
 }
+
+const pop = (game, j, text, col) => game.pop(j.rect.x + j.rect.w / 2, j.rect.y, text, col);
