@@ -40,19 +40,20 @@ export function drawRock(c, x, y, px, py, ore) {
 }
 
 export function drawWall(c, px, py, n) {
-  c.fillStyle = '#23404f';
-  c.fillRect(px, py, S, S);
-  c.fillStyle = '#2f5668';
-  c.fillRect(px + 2, py + 2, S - 4, S - 4);
-  c.fillStyle = '#3d6d80';
-  c.fillRect(px + 2, py + 2, S - 4, 4);
-  c.fillStyle = '#e0ac52';
-  if (!n.u) c.fillRect(px, py, S, 2);
-  if (!n.d) c.fillRect(px, py + S - 2, S, 2);
-  if (!n.l) c.fillRect(px, py, 2, S);
-  if (!n.r) c.fillRect(px + S - 2, py, 2, S);
-  c.fillStyle = '#b98a3e';
-  c.fillRect(px + 5, py + 15, 2, 2); c.fillRect(px + 17, py + 15, 2, 2);
+  // a raised coral-block wall: lit top face, and a dark front face where the tile below is open floor
+  const front = !n.d ? 7 : 0;
+  c.fillStyle = '#3a6c7f'; c.fillRect(px, py, S, S - front);
+  c.fillStyle = '#4b8296'; c.fillRect(px + 2, py + 2, S - 4, S - 4 - front);
+  c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(px + 2, py + 2, S - 4, 3);
+  if (front) {
+    c.fillStyle = '#1b3743'; c.fillRect(px, py + S - front, S, front);
+    c.fillStyle = '#e0ac52'; c.fillRect(px, py + S - front, S, 2);
+    c.fillStyle = '#b98a3e'; c.fillRect(px + 5, py + S - 4, 2, 2); c.fillRect(px + 17, py + S - 4, 2, 2);
+  }
+  c.fillStyle = 'rgba(10,25,32,0.55)';
+  if (!n.u) c.fillRect(px, py, S, 1.5);
+  if (!n.l) c.fillRect(px, py, 1.5, S);
+  if (!n.r) c.fillRect(px + S - 1.5, py, 1.5, S);
 }
 
 export function drawDoor(c, px, py, open, vertical) {

@@ -138,7 +138,7 @@ export function render(r, game, ui) {
     if (tt !== T.SAND && tt !== T.DOOR && tt !== T.CRACK) continue;
     const b = breathability(world.air, i);
     if (overlay) { c.fillStyle = airColor(b, 0.5); c.fillRect(x * S, y * S, S, S); if ((x + y) % 2 === 0 && b > 0.05) { c.fillStyle = 'rgba(255,255,255,0.10)'; c.beginPath(); c.arc(x * S + 12, y * S + 12, 2 + b * 4, 0, 6.3); c.fill(); } }
-    else if (b < 0.5) { c.fillStyle = airColor(b, 0.22 * (1 - b)); c.fillRect(x * S, y * S, S, S); }
+    else if (b < 0.35) { c.fillStyle = `rgba(200,40,60,${0.3 * (1 - b / 0.35)})`; c.fillRect(x * S, y * S, S, S); }
   }
 
   // dig orders
@@ -190,6 +190,10 @@ export function render(r, game, ui) {
   r.bubbles = r.bubbles.filter((p) => p.life > 0).slice(-220);
 
   paintLight(r, game, t);
+  // vignette: the open sea darkens toward the frame's edges
+  const v = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.62);
+  v.addColorStop(0, 'rgba(2,10,20,0)'); v.addColorStop(1, 'rgba(2,10,20,0.55)');
+  c.fillStyle = v; c.fillRect(0, 0, W, H);
   drawLabels(c, divers, ui);
   if (overlay) drawLegend(c, W);
   c.restore();

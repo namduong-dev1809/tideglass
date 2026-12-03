@@ -23,7 +23,7 @@ export function plan() {
   wallRow(24, 30, 9); wallRow(24, 30, 15, 27); wallCol(30, 10, 14);
   q.push(['scrubber', 29, 10], ['lamp', 28, 13], ['galley', 8, 12], ['plot', 25, 17], ['plot', 25, 20]);
   // north: the beacon hall, walled once there is coral to spare
-  q.push(['vat', 11, 6], ['plot', 26, 5], ['plot', 9, 16], ['plot', 28, 17], ['crate', 12, 7]);
+  q.push(['vat', 11, 6], ['plot', 26, 5], ['plot', 9, 16], ['plot', 28, 17], ['crate', 12, 7], ['vat', 27, 7], ['plot', 9, 18], ['plot', 24, 5]);
   wallRow(15, 22, 2); wallCol(15, 3, 5); wallCol(22, 3, 5); wallRow(15, 22, 6, 19);
   q.push(['beacon', 18, 3], ['lamp', 16, 5], ['bunk', 11, 10], ['plot', 27, 17]);
   return q;
@@ -40,10 +40,13 @@ export function pilot(game, untilT, queue) {
   while (game.t < untilT && !game.over) {
     step(game);
     if (game.t % 40 === 0) {
+      // the beacon goes up as soon as it is affordable
+      const bq = queue.findIndex((q) => q[0] === 'beacon');
+      if (bq >= 0 && !orderBuild(game, 'beacon', queue[bq][1], queue[bq][2])) queue.splice(bq, 1);
       for (let k = 0; k < 6 && queue.length; k++) {
         const [kind, x, y] = queue[0];
         // keep a reserve for hull patches and the kiln
-        if (kind !== 'beacon' && (game.stock.coral < 8 || (kind === 'vat' && game.stock.glass < 4))) break;
+        if (kind !== 'beacon' && (game.stock.coral < 14 || game.stock.glass < 3 || (kind === 'vat' && game.stock.glass < 5))) break;
         const why = orderBuild(game, kind, x, y);
         if (!why || why.startsWith('Something')) queue.shift();
         else if (why.startsWith('Needs open')) { queue.push(queue.shift()); break; }

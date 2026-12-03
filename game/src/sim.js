@@ -142,7 +142,7 @@ function stepBuildings(game) {
     } else if (b.kind === 'plot') {
       let stale = 0;
       for (const i of tiles) stale += scrub(world.air, i, AIR.plotScrub);
-      b.growth = Math.min(1, b.growth + (s.kelpGrowth * (1 + stale * 60)) / (DAY_TICKS * 0.5));
+      b.growth = Math.min(1, b.growth + (s.kelpGrowth * (1 + stale * 60)) / (DAY_TICKS * 0.6));
     } else if (b.kind === 'scrubber' && stock.coral > 0) {
       for (const i of tiles) b.burn += scrub(world.air, i, AIR.scrubRate);
       if (b.burn > 25) { b.burn = 0; stock.coral -= 1; }

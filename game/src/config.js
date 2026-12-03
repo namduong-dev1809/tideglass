@@ -49,7 +49,7 @@ export const BUILD_ORDER = ['wall', 'door', 'bunk', 'plot', 'vat', 'galley', 'ki
 export const AIR = {
   breathe: 0.008,      // fresh air one diver takes per tick
   vatEmit: 0.06,       // fresh air a fed Bloom Vat adds per tick (spread over its tiles)
-  vatBurnTicks: 400,   // ticks of air per kelp loaded
+  vatBurnTicks: 300,   // ticks of air per kelp loaded
   vatFuelMax: 4,
   crackLeak: 0.9,      // share of air lost per tick on a crack tile
   crackPull: 0.12,     // share pulled each tick from the tiles beside a crack
@@ -63,9 +63,9 @@ export const NAMES = ['Nerin', 'Sully', 'Ondine', 'Halvard', 'Pim', 'Marisol', '
 export const SEASONS = [
   { name: 'Bloom Tide', tint: '#1f6f80', kelpGrowth: 1.4, crackEvery: 0, note: 'Kelp grows fast. Build while it is calm.', banner: 'Bloom Tide: kelp grows fast. Plant now, the vats will need it.' },
   { name: 'Murk Season', tint: '#24476a', kelpGrowth: 0.7, crackEvery: 1, note: 'Silt blocks the light: kelp grows slowly.', banner: 'Murk Season: kelp grows slowly. Every leaf is food OR air: the vats and the galley now fight over it.' },
-  { name: 'Quake Season', tint: '#3a2f5c', kelpGrowth: 1.0, crackEvery: 0.5, note: 'The trench shakes. Expect hull cracks.', banner: 'Quake Season: the trench shakes. Keep glass in the store: every crack bleeds air into the sea.' },
+  { name: 'Quake Season', tint: '#3a2f5c', kelpGrowth: 1.0, crackEvery: 0.35, note: 'The trench shakes. Expect hull cracks.', banner: 'Quake Season: the trench shakes. Keep glass in the store: every crack bleeds air into the sea.' },
 ];
-export const ARRIVAL_DAYS = [3, 6, 9];
+export const ARRIVAL_DAYS = [3, 5, 7, 9];
 
 // Job priorities: lower is more urgent.
 export const JOB_PRIORITY = { repair: 0, fuel: 1, harvest: 2, build: 3, cook: 3, dig: 4, fire: 4, mine: 4, tend: 6 };
