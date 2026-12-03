@@ -11,7 +11,7 @@ export function newGame(seed = 1) {
   const rng = makeRng(seed);
   const world = makeWorld(rng);
   const game = {
-    seed, rng, world, t: Math.floor(DAY_TICKS * 0.25), // start at 06:00 on day 1
+    seed, rng, world, t: Math.floor(DAY_TICKS * 0.25) - 1, // the first step lands on 06:00 of day 1
     stock: { kelp: 10, rations: 9, coral: 24, glass: 4, pearls: 0 },
     divers: [], jobs: makeJobBoard(), logLines: [], alerts: [], grief: 0,
     over: null, roomsDirty: true, shake: 0, nameIndex: 0, cracks: 0, doorOpen: new Uint8Array(world.w * world.h),
@@ -156,6 +156,11 @@ function stepEvents(game) {
   // Hull cracks: more often every day, most in Quake Season.
   const perDay = s.crackEvery === 0 ? 0.25 : (0.6 + dd * 0.12) / s.crackEvery;
   if (dd > 1 && game.rng.chance(perDay / DAY_TICKS)) crackHull(game);
+  // A new season announces itself at dawn of its first day.
+  if (game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.25) && (dd - 1) % 4 === 0) {
+    game.log(s.banner, 'season');
+    game.alerts[0].life = 1300;
+  }
   // A new diver arrives by the bell.
   if (ARRIVAL_DAYS.includes(dd) && game.t % DAY_TICKS === Math.floor(DAY_TICKS * (10 / 24)) && game.nameIndex < NAMES.length) {
     const d = makeDiver(NAMES[game.nameIndex++], 19, 21, game.rng);

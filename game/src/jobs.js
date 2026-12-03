@@ -33,7 +33,7 @@ export function refreshJobs(game) {
     else if (b.kind === 'plot' && b.growth < 0.8 && (b.tendedUntil ?? 0) < game.t) want.push(job(`tend:${b.id}`, 'tend', bRect(b), 60, { b }));
     if (b.kind === 'vat' && b.fuel <= 1 && stock.kelp >= 1) want.push(job(`fuel:${b.id}`, 'fuel', bRect(b), 15, { b }));
     if (b.kind === 'galley' && stock.kelp >= 2 && stock.rations < pop * 3 && kelpForCooking(game)) want.push(job(`cook:${b.id}`, 'cook', bRect(b), 50, { b }));
-    if (b.kind === 'kiln' && stock.coral >= 4 && stock.glass < 10) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
+    if (b.kind === 'kiln' && stock.coral >= 8 && stock.glass < 8) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
   }
   const keep = new Set(want.map((j) => j.key));
   for (const [key, j] of jobs) {

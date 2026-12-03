@@ -144,8 +144,12 @@ export function render(r, game, ui) {
   // dig orders
   for (const i of world.digOrders) {
     const x = (i % world.w) * S, y = Math.floor(i / world.w) * S;
-    c.strokeStyle = '#ffc65c'; c.lineWidth = 2; c.setLineDash([3, 3]); c.strokeRect(x + 2, y + 2, S - 4, S - 4); c.setLineDash([]);
-    c.fillStyle = '#ffc65c'; c.font = 'bold 12px sans-serif'; c.fillText('⛏', x + 5, y + 17);
+    // a mark no diver can reach (buried inside rock) shows red until rock beside it is dug
+    const j = game.jobs.get(`dig:${i}`);
+    const stuck = j && j.unreachable && game.t - j.unreachable < 200;
+    const col = stuck ? '#ff6b5e' : '#ffc65c';
+    c.strokeStyle = col; c.lineWidth = 2; c.setLineDash([3, 3]); c.strokeRect(x + 2, y + 2, S - 4, S - 4); c.setLineDash([]);
+    c.fillStyle = col; c.font = 'bold 12px sans-serif'; c.fillText(stuck ? '✕' : '⛏', x + 6, y + 17);
   }
 
   // buildings

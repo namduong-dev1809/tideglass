@@ -5,7 +5,7 @@ export const MAP_H = 26;
 export const TICK_HZ = 10;         // simulation steps per game second
 export const DAY_TICKS = 2400;     // one day = 240 game seconds at 1x
 export const WIN_DAY = 12;         // the relief sub arrives at dawn of this day
-export const SPEEDS = [0, 1, 2, 4];
+export const SPEEDS = [0, 1, 3, 8];
 
 // Tile kinds. "open" tiles hold air; "walk" tiles can be walked.
 export const T = { SEA: 0, HULL: 1, SAND: 2, ROCK: 3, WALL: 4, DOOR: 5, CRACK: 6, ORE: 7 };
@@ -61,9 +61,9 @@ export const NAMES = ['Nerin', 'Sully', 'Ondine', 'Halvard', 'Pim', 'Marisol', '
 
 // Seasons: 4 days each.
 export const SEASONS = [
-  { name: 'Bloom Tide', tint: '#1f6f80', kelpGrowth: 1.4, crackEvery: 0, note: 'Kelp grows fast. Build while it is calm.' },
-  { name: 'Murk Season', tint: '#24476a', kelpGrowth: 0.7, crackEvery: 1, note: 'Silt blocks the light: kelp grows slowly.' },
-  { name: 'Quake Season', tint: '#3a2f5c', kelpGrowth: 1.0, crackEvery: 0.5, note: 'The trench shakes. Expect hull cracks.' },
+  { name: 'Bloom Tide', tint: '#1f6f80', kelpGrowth: 1.4, crackEvery: 0, note: 'Kelp grows fast. Build while it is calm.', banner: 'Bloom Tide: kelp grows fast. Plant now, the vats will need it.' },
+  { name: 'Murk Season', tint: '#24476a', kelpGrowth: 0.7, crackEvery: 1, note: 'Silt blocks the light: kelp grows slowly.', banner: 'Murk Season: kelp grows slowly. Every leaf is food OR air: the vats and the galley now fight over it.' },
+  { name: 'Quake Season', tint: '#3a2f5c', kelpGrowth: 1.0, crackEvery: 0.5, note: 'The trench shakes. Expect hull cracks.', banner: 'Quake Season: the trench shakes. Keep glass in the store: every crack bleeds air into the sea.' },
 ];
 export const ARRIVAL_DAYS = [3, 6, 9];
 

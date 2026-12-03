@@ -26,6 +26,7 @@ const actions = {
     if (id === 'build') { ui.buildOpen = !ui.buildOpen; if (!ui.buildOpen && !['dig', 'cancel'].includes(ui.tool)) ui.tool = 'select'; return; }
     if (id === 'select') { ui.tool = 'select'; ui.buildOpen = false; ui.selected = null; return; }
     ui.tool = id;
+    if (id === 'dig' || id === 'cancel') ui.buildOpen = false;
   },
   selectAt(tile) {
     const hit = game.divers.find((d) => Math.abs(d.x - tile.x) <= 0.8 && Math.abs(d.y - tile.y) <= 0.8);

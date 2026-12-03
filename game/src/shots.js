@@ -59,8 +59,8 @@ export function setupShot(name, game, ui) {
   if (name === 'build') {
     pilot(game, at(5, 15.2), queue);
     ui.buildOpen = true;
-    ui.tool = 'vat';
-    ui.menuHover = 'vat';
+    ui.tool = 'plot';
+    ui.menuHover = 'plot';
     ui.hover = { x: 26, y: 17 };
     ui.ghostOk = true;
   } else if (name === 'air') {
