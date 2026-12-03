@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDEGLASS: a seabed colony where every breath spreads tile by tile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand"><b>TIDEGLASS</b><span>seabed colony · air spreads tile by tile</span></div>
+    <div id="clock"></div>
+    <div id="res"></div>
+    <div id="speed"></div>
+  </header>
+  <main>
+    <div id="mapwrap">
+      <canvas id="map" width="960" height="624"></canvas>
+      <div id="banner"></div>
+      <div id="buildmenu" hidden></div>
+      <div id="tip" hidden></div>
+      <div id="endcard" hidden></div>
+      <div id="title" hidden></div>
+    </div>
+    <aside id="side">
+      <section id="goal"></section>
+      <section id="roster"></section>
+      <section id="inspect"></section>
+      <section id="log"></section>
+    </aside>
+  </main>
+  <footer id="toolbar">
+    <div id="tools"></div>
+    <div id="hint"></div>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

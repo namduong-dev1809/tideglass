@@ -8,7 +8,7 @@ import { liveBuildings } from './world.js';
 
 const SPEED = 0.13;            // tiles per tick
 const SKILLS = ['Hauler', 'Gardener', 'Glazier', 'Cook', 'Digger', 'Builder'];
-const SKILL_JOB = { Gardener: ['harvest', 'fuel'], Glazier: ['fire', 'repair'], Cook: ['cook'], Digger: ['dig', 'mine'], Builder: ['build'], Hauler: ['fuel', 'build'] };
+const SKILL_JOB = { Gardener: ['harvest', 'fuel', 'tend'], Glazier: ['fire', 'repair'], Cook: ['cook'], Digger: ['dig', 'mine'], Builder: ['build'], Hauler: ['fuel', 'build'] };
 
 export function makeDiver(name, x, y, rng) {
   return {
@@ -33,7 +33,7 @@ export function stepDiver(game, d) {
   // Needs.
   const got = breathe(world.air, i, AIR.breathe);
   const airOk = breathability(world.air, i);
-  if (got < AIR.breathe * 0.5 || airOk < 0.22) d.breath = Math.max(0, d.breath - 0.32);
+  if (got < AIR.breathe * 0.5 || airOk < 0.22) d.breath = Math.max(0, d.breath - 0.2);
   else d.breath = Math.min(100, d.breath + 0.6);
   d.hunger = Math.max(0, d.hunger - 100 / DAY_TICKS);
   if (d.state !== 'sleep') d.energy = Math.max(0, d.energy - 100 / (DAY_TICKS * 0.85));
@@ -46,7 +46,7 @@ export function stepDiver(game, d) {
     d.task = 'Collapsed, no air';
     d.timer += 1;
     dropJob(d);
-    if (d.timer > 120) return die(game, d, `suffocated in the ${roomName(game, i)}`);
+    if (d.timer > 200) return die(game, d, `suffocated in the ${roomName(game, i)}`);
     if (d.breath > 20) d.state = 'idle';
     return;
   }
@@ -60,13 +60,15 @@ export function stepDiver(game, d) {
   // Urgent: get to air.
   if (d.breath < 45 && d.state !== 'flee') {
     dropJob(d);
-    const path = findPath(world, tx, ty, (x, y) => breathability(world.air, y * world.w + x) > 0.5, 1500);
+    // the nearest good air, else the nearest air that is merely better than here
+    const air = (x, y) => breathability(world.air, y * world.w + x);
+    const path = findPath(world, tx, ty, (x, y) => air(x, y) > 0.45, 4000) ?? findPath(world, tx, ty, (x, y) => air(x, y) > Math.max(0.24, airOk + 0.1), 4000);
     d.state = 'flee';
     d.task = 'Gasping, seeking air';
     d.path = path;
   }
   if (d.state === 'flee') {
-    if (!d.path || d.path.length === 0) { if (d.breath > 70 || !d.path) d.state = 'idle'; }
+    if (!d.path || d.path.length === 0) { if (d.breath > 70) d.state = 'idle'; else if (!d.path && game.t % 50 === 0) d.state = 'idle'; }
     else walk(d);
     return;
   }
@@ -110,7 +112,8 @@ export function stepDiver(game, d) {
   if ((night && d.energy < 80) || d.energy < 8) {
     dropJob(d);
     if (d.state !== 'tobed') {
-      const bed = liveBuildings(world).find((b) => b.kind === 'bunk' && b.built && !b.busy);
+      // a free bunk where the air is fit to sleep in
+      const bed = liveBuildings(world).find((b) => b.kind === 'bunk' && b.built && !b.busy && breathability(world.air, b.y * world.w + b.x) > 0.35);
       d.state = 'tobed';
       d.bed = bed ?? null;
       if (bed) { bed.busy = 1; d.path = findPath(world, tx, ty, (x, y) => x === bed.x && y === bed.y, 3000); }
@@ -123,6 +126,23 @@ export function stepDiver(game, d) {
     return;
   }
   if (d.state === 'tobed') { d.state = 'idle'; if (d.bed) d.bed.busy = 0; d.bed = null; }
+
+  // Haul what was dug or harvested to the nearest crate before taking new work.
+  if (d.carry) {
+    if (!d.path || !d.path.length) {
+      const crate = nearestCrate(game, tx, ty);
+      if (!crate || (Math.abs(crate.x - tx) + Math.abs(crate.y - ty) <= 1)) {
+        for (const [r, n] of Object.entries(d.carry)) game.stock[r] += n;
+        d.carry = null;
+        return;
+      }
+      d.path = findPath(world, tx, ty, goalRect(crate), 3000);
+      if (!d.path) { for (const [r, n] of Object.entries(d.carry)) game.stock[r] += n; d.carry = null; return; }
+    }
+    d.state = 'walk';
+    d.task = `Hauling ${Object.entries(d.carry).map(([r, n]) => `${n} ${r}`).join(' + ')}`;
+    return walk(d);
+  }
 
   // Work.
   if (!d.job) pickJob(game, d, tx, ty);
@@ -168,6 +188,16 @@ function pickJob(game, d, tx, ty) {
     d.path = path;
     return;
   }
+}
+
+function nearestCrate(game, x, y) {
+  let best = null, bd = 1e9;
+  for (const b of liveBuildings(game.world)) {
+    if (b.kind !== 'crate' || !b.built) continue;
+    const dd = Math.abs(b.x - x) + Math.abs(b.y - y);
+    if (dd < bd) { bd = dd; best = b; }
+  }
+  return best;
 }
 
 function dropJob(d) {

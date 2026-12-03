@@ -44,6 +44,8 @@ function startingHall(game) {
   placeBuilding(world, 'galley', 15, 13, true);
   placeBuilding(world, 'lamp', 19, 11, true);
   placeBuilding(world, 'scrubber', 18, 13, true);
+  placeBuilding(world, 'crate', 20, 13, true);
+  placeBuilding(world, 'crate', 13, 17, true);
   placeBuilding(world, 'plot', 16, 17, true).growth = 0.6;
   placeBuilding(world, 'plot', 19, 17, true).growth = 0.3;
 }
@@ -100,7 +102,8 @@ export function step(game) {
       if (tileAt(world, x, y) === T.DOOR) game.doorOpen[y * world.w + x] = 1;
     }
   }
-  const open = (i) => isOpen(world, i) && (world.tiles[i] !== T.DOOR || game.doorOpen[i] === 1);
+  // A shut hatch still seeps a little air; an open one passes it freely.
+  const open = (i) => (!isOpen(world, i) ? 0 : world.tiles[i] !== T.DOOR || game.doorOpen[i] === 1 ? 1 : 0.12);
   const leak = (i) => (world.tiles[i] === T.CRACK ? AIR.crackLeak : 0);
   spreadAir(world.air, open, leak);
 

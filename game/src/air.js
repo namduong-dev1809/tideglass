@@ -7,7 +7,7 @@ export function makeAir(w, h) {
   return { w, h, fresh: new Float32Array(w * h), stale: new Float32Array(w * h), tmpF: new Float32Array(w * h), tmpS: new Float32Array(w * h) };
 }
 
-/** One diffusion step. `open(i)` says whether air may stand in tile i; `leak(i)` how much escapes there (0..1). */
+/** One diffusion step. `open(i)` is how freely air moves through tile i (0 blocks it, 1 is open floor); `leak(i)` how much escapes there (0..1). */
 export function spreadAir(air, open, leak) {
   const { w, h, fresh, stale, tmpF, tmpS } = air;
   tmpF.set(fresh);
@@ -17,8 +17,9 @@ export function spreadAir(air, open, leak) {
       const i = y * w + x;
       if (!open(i)) { fresh[i] = 0; stale[i] = 0; continue; }
       // Exchange with the right and lower neighbours once, so each pair is visited a single time.
-      if (x + 1 < w && open(i + 1)) exchange(i, i + 1);
-      if (y + 1 < h && open(i + w)) exchange(i, i + w);
+      const ci = open(i);
+      if (x + 1 < w) exchange(i, i + 1, Math.min(ci, open(i + 1)));
+      if (y + 1 < h) exchange(i, i + w, Math.min(ci, open(i + w)));
     }
   }
   for (let i = 0; i < w * h; i++) {
@@ -26,10 +27,11 @@ export function spreadAir(air, open, leak) {
     fresh[i] = Math.max(0, tmpF[i] * (1 - l));
     stale[i] = Math.max(0, tmpS[i] * (1 - l * 0.5));
   }
-  function exchange(a, b) {
-    const df = (fresh[a] - fresh[b]) * AIR_SPREAD;
+  function exchange(a, b, k) {
+    if (k <= 0) return;
+    const df = (fresh[a] - fresh[b]) * AIR_SPREAD * k;
     tmpF[a] -= df; tmpF[b] += df;
-    const ds = (stale[a] - stale[b]) * AIR_SPREAD;
+    const ds = (stale[a] - stale[b]) * AIR_SPREAD * k;
     tmpS[a] -= ds; tmpS[b] += ds;
   }
 }

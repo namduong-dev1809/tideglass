@@ -51,10 +51,16 @@ function carveDome(world, rng) {
     }
   }
   // Keep the middle clear for the first hall.
-  for (let y = 8; y <= 17; y++) for (let x = 12; x <= 27; x++) {
+  for (let y = 7; y <= 20; y++) for (let x = 7; x <= 31; x++) {
     const i = y * w + x;
     if (tiles[i] === T.ROCK || tiles[i] === T.ORE) tiles[i] = T.SAND;
   }
+  // Every seabed holds at least 6 pearl seams: the beacon needs 3.
+  const rock = [];
+  for (let i = 0; i < w * h; i++) if (tiles[i] === T.ROCK) rock.push(i);
+  let ore = 0;
+  for (let i = 0; i < w * h; i++) if (tiles[i] === T.ORE) ore++;
+  while (ore < 6 && rock.length) { tiles[rock.splice(rng.int(rock.length), 1)[0]] = T.ORE; ore++; }
   for (let i = 0; i < w * h; i++) if (TILE_INFO[tiles[i]].open) world.air.fresh[i] = 0.85;
 }
 
@@ -145,16 +151,17 @@ export function findRooms(world) {
   for (const room of world.rooms) room.name = nameRoom(world, room);
 }
 
-const ROOM_NAMES = { bunk: 'Bunkroom', plot: 'Kelp Garden', vat: 'Air Works', galley: 'Mess', kiln: 'Glassworks', beacon: 'Beacon Hall', scrubber: 'Air Works' };
+const ROOM_KINDS = new Set(['bunk', 'plot', 'vat', 'galley', 'kiln', 'beacon', 'scrubber']);
 function nameRoom(world, room) {
   if (room.cells.length > 160) return 'Open Dome';
   const count = {};
   for (const c of room.cells) {
     const b = world.bAt[c] >= 0 ? world.buildings[world.bAt[c]] : null;
-    if (b && ROOM_NAMES[b.kind]) count[b.kind] = (count[b.kind] ?? 0) + 1;
+    if (b && ROOM_KINDS.has(b.kind)) count[b.kind] = (count[b.kind] ?? 0) + 1;
   }
-  const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-  return best ? ROOM_NAMES[best[0]] : room.cells.length < 6 ? 'Airlock' : 'Spare Room';
+  const order = [['beacon', 'Beacon Hall'], ['kiln', 'Workshop'], ['bunk', count.vat ? 'Main Hall' : 'Bunkroom'], ['plot', 'Kelp Garden'], ['galley', 'Mess'], ['vat', 'Air Works'], ['scrubber', 'Air Works']];
+  for (const [kind, name] of order) if (count[kind]) return name;
+  return room.cells.length < 6 ? 'Airlock' : 'Spare Room';
 }
 
 /** Average breathability of a room, 0..1. */

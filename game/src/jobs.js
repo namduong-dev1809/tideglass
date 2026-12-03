@@ -30,6 +30,7 @@ export function refreshJobs(game) {
   for (const b of liveBuildings(world)) {
     if (!b.built) { want.push(job(`build:${b.id}`, 'build', bRect(b), BUILDINGS[b.kind].work, { b })); continue; }
     if (b.kind === 'plot' && b.growth >= 1) want.push(job(`harvest:${b.id}`, 'harvest', bRect(b), 25, { b }));
+    else if (b.kind === 'plot' && b.growth < 0.8 && (b.tendedUntil ?? 0) < game.t) want.push(job(`tend:${b.id}`, 'tend', bRect(b), 60, { b }));
     if (b.kind === 'vat' && b.fuel <= 1 && stock.kelp >= 1) want.push(job(`fuel:${b.id}`, 'fuel', bRect(b), 15, { b }));
     if (b.kind === 'galley' && stock.kelp >= 2 && stock.rations < pop * 3 && kelpForCooking(game)) want.push(job(`cook:${b.id}`, 'cook', bRect(b), 50, { b }));
     if (b.kind === 'kiln' && stock.coral >= 4 && stock.glass < 10) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
@@ -59,10 +60,9 @@ export function completeJob(game, j, diver) {
       const ore = world.tiles[j.tile] === T.ORE;
       world.tiles[j.tile] = T.SAND;
       world.digOrders.delete(j.tile);
-      stock.coral += ore ? 1 : 2;
-      if (ore) { stock.pearls += 1; return `${diver.name} pried a pearl from the seam.`; }
       game.roomsDirty = true;
-      return null;
+      diver.carry = ore ? { pearls: 1, coral: 1 } : { coral: 2 };
+      return ore ? `${diver.name} pried a pearl from the seam.` : null;
     }
     case 'build':
       finishBuilding(world, j.b);
@@ -75,7 +75,7 @@ export function completeJob(game, j, diver) {
       game.roomsDirty = true;
       return `${diver.name} patched a hull crack.`;
     case 'harvest':
-      stock.kelp += 3;
+      diver.carry = { kelp: 2 };
       j.b.growth = 0;
       return null;
     case 'fuel': {
@@ -84,6 +84,10 @@ export function completeJob(game, j, diver) {
       j.b.fuel += n;
       return null;
     }
+    case 'tend':
+      j.b.growth = Math.min(1, j.b.growth + 0.06);
+      j.b.tendedUntil = game.t + 400;
+      return null;
     case 'cook':
       if (stock.kelp < 2) return null;
       stock.kelp -= 2;
@@ -92,7 +96,7 @@ export function completeJob(game, j, diver) {
     case 'fire':
       if (stock.coral < 2) return null;
       stock.coral -= 2;
-      stock.glass += 1;
+      diver.carry = { glass: 1 };
       return null;
   }
   return null;

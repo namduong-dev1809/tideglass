@@ -1,0 +1,90 @@
+/* TIDEGLASS layout: 1280x800 frame, top bar, map on the left, diver panel on the right, tool bar below. */
+:root {
+  --ink: #e9f3f2; --dim: #8fb1b8; --panel: #0c2231; --panel2: #10304a; --edge: #2c5d72;
+  --brass: #e0ac52; --coral: #ef8a8a; --kelp: #6fcf7a; --glass: #9fe6ff; --bad: #ff6b5e; --warn: #ffc65c;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #061019; color: var(--ink); font: 13px/1.3 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+#app { width: 1280px; height: 800px; margin: 0 auto; display: grid; grid-template-rows: 56px 624px 120px; background: #061019; position: relative; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+#topbar { display: flex; align-items: center; gap: 14px; padding: 0 12px; background: linear-gradient(#123049, #0b2132); border-bottom: 2px solid var(--brass); }
+#brand { display: flex; flex-direction: column; line-height: 1.05; min-width: 172px; }
+#brand b { font: 700 24px Georgia, serif; letter-spacing: 3px; color: var(--glass); text-shadow: 0 0 10px #3fb8d8aa; }
+#brand span { font-size: 10.5px; color: var(--brass); letter-spacing: .4px; }
+#clock { display: flex; flex-direction: column; padding: 3px 10px; border: 1px solid var(--edge); border-radius: 8px; background: #0a1c2a; min-width: 150px; }
+#clock .d { font: 700 16px Georgia, serif; color: #fff; }
+#clock .s { font-size: 11px; color: var(--warn); }
+#res { display: flex; gap: 6px; flex: 1; }
+.chip { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; background: #0a1c2a; border: 1px solid var(--edge); }
+.chip canvas { width: 20px; height: 20px; }
+.chip .n { font: 700 16px Georgia, serif; }
+.chip .l { font-size: 10px; color: var(--dim); display: block; line-height: 1; }
+.chip.low { border-color: var(--bad); box-shadow: 0 0 8px #ff6b5e66 inset; }
+.chip.air .n { color: var(--glass); }
+#speed { display: flex; gap: 4px; }
+#speed button { width: 34px; height: 30px; border-radius: 7px; border: 1px solid var(--edge); background: #0a1c2a; font-weight: 700; }
+#speed button.on { background: var(--brass); color: #1b1206; border-color: #ffd58a; }
+
+main { display: grid; grid-template-columns: 960px 320px; min-height: 0; }
+#mapwrap { position: relative; width: 960px; height: 624px; overflow: hidden; }
+#map { display: block; cursor: crosshair; }
+
+#banner { position: absolute; left: 50%; transform: translateX(-50%); top: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; width: 560px; }
+.alert { padding: 6px 12px; border-radius: 8px; font-weight: 700; background: #2a0d12e6; border: 1px solid var(--bad); color: #ffd9d4; box-shadow: 0 4px 14px #0008; }
+.alert.warn { background: #2b220ae6; border-color: var(--warn); color: #ffe9b8; }
+.alert.good { background: #0c2b1ae6; border-color: var(--kelp); color: #d9ffe0; }
+
+#buildmenu { position: absolute; right: 8px; top: 8px; bottom: 8px; width: 214px; padding: 8px 8px 8px; border-radius: 12px; background: #0b1f2eef; border: 2px solid var(--brass); box-shadow: 0 10px 30px #000a; }
+#buildmenu h3 { margin: 0 0 6px; font: 700 15px Georgia, serif; color: var(--brass); display: flex; flex-direction: column; }
+#buildmenu h3 small { font: 11px "Trebuchet MS", sans-serif; color: var(--dim); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.card { position: relative; padding: 4px 5px; border-radius: 8px; background: #12324a; border: 1px solid var(--edge); text-align: left; min-height: 74px; }
+.card canvas { display: block; width: 34px; height: 34px; margin: 0 0 2px; }
+.card b { display: block; font-size: 11.5px; line-height: 1.1; }
+.card .c { font-size: 10px; color: var(--dim); display: block; line-height: 1.15; }
+.card .k { position: absolute; right: 5px; top: 4px; font-size: 10px; color: var(--brass); }
+.card.sel { background: #1d4a5f; border-color: var(--glass); box-shadow: 0 0 10px #9fe6ff66; }
+.card.no { opacity: .5; }
+#buildmenu .desc { margin-top: 6px; font-size: 11.5px; color: #d4e6e8; line-height: 1.25; }
+
+#tip { position: absolute; padding: 6px 9px; border-radius: 7px; background: #071722f0; border: 1px solid var(--edge); font-size: 12px; pointer-events: none; max-width: 260px; }
+
+#endcard, #title { position: absolute; right: 16px; top: 16px; width: 330px; padding: 16px 18px; border-radius: 14px; background: #0b1f2ef2; border: 2px solid var(--brass); box-shadow: 0 10px 40px #000c; }
+#title { left: 50%; top: 50%; right: auto; width: 520px; transform: translate(-50%, -50%); text-align: center; }
+#endcard h2, #title h2 { margin: 0 0 6px; font: 700 26px Georgia, serif; color: var(--glass); }
+#endcard p, #title p { margin: 6px 0; }
+#endcard .big { font: 700 34px Georgia, serif; color: var(--brass); }
+.keys { color: var(--dim); font-size: 12px; }
+
+#side { background: linear-gradient(#0c2231, #08192540); border-left: 2px solid var(--brass); padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+#side h4 { margin: 0 0 5px; font: 700 13px Georgia, serif; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: space-between; }
+#side h4 small { color: var(--dim); font: 11px "Trebuchet MS", sans-serif; text-transform: none; letter-spacing: 0; }
+#goal { padding: 7px 9px; border: 1px solid var(--edge); border-radius: 9px; background: #0a1c2a; }
+#goal .obj { font-weight: 700; }
+#goal .next { color: var(--warn); font-size: 12px; margin-top: 3px; }
+.bar { height: 5px; border-radius: 3px; background: #1d3445; overflow: hidden; }
+.bar i { display: block; height: 100%; }
+.dv { display: grid; grid-template-columns: 12px 1fr 92px; gap: 2px 6px; align-items: center; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
+.dv:hover, .dv.sel { background: #16384d; }
+.dv .dot { width: 10px; height: 10px; border-radius: 50%; }
+.dv .nm { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; }
+.dv .nm small { font-weight: 400; color: var(--dim); }
+.dv .tk { grid-column: 2; font-size: 11px; color: #cfe3e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv .bars { grid-column: 3; grid-row: 1 / span 2; display: grid; gap: 2px; }
+.dv.dead { opacity: .45; }
+.dv.danger .tk { color: var(--bad); font-weight: 700; }
+#inspect { font-size: 12px; color: #d4e6e8; }
+#log { flex: 1; overflow: hidden; font-size: 11.5px; color: #b9d0d4; }
+#log div { padding: 1px 0; }
+#log .bad { color: #ffb0a8; } #log .warn { color: #ffe0a0; } #log .good { color: #b8f5c0; }
+#log em { color: var(--dim); font-style: normal; }
+
+#toolbar { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: linear-gradient(#0b2132, #071722); border-top: 2px solid var(--brass); }
+#tools { display: flex; gap: 8px; }
+.tool { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 86px; height: 86px; border-radius: 12px; border: 1px solid var(--edge); background: #10304a; gap: 4px; }
+.tool canvas { width: 40px; height: 40px; }
+.tool b { font-size: 12px; } .tool small { font-size: 10px; color: var(--brass); }
+.tool.on { border: 2px solid var(--brass); background: #1d4a5f; box-shadow: 0 0 12px #e0ac5255; }
+#hint { flex: 1; font-size: 12.5px; color: #cfe3e6; line-height: 1.5; }
+#hint b { color: var(--brass); }
