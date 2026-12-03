@@ -41,8 +41,8 @@ main { display: grid; grid-template-columns: 960px 320px; min-height: 0; }
 #buildmenu h3 { margin: 0 0 6px; font: 700 15px Georgia, serif; color: var(--brass); display: flex; flex-direction: column; }
 #buildmenu h3 small { font: 11px "Trebuchet MS", sans-serif; color: var(--dim); }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.card { position: relative; padding: 5px 5px; border-radius: 8px; background: #12324a; border: 1px solid var(--edge); text-align: left; min-height: 58px; }
-.card canvas { float: left; width: 30px; height: 30px; margin: 1px 5px 0 0; }
+.card { position: relative; padding: 4px 5px; border-radius: 8px; background: #12324a; border: 1px solid var(--edge); text-align: left; min-height: 44px; }
+.card canvas { float: left; width: 26px; height: 26px; margin: 1px 4px 0 0; }
 .card b { display: block; font-size: 11.5px; line-height: 1.1; }
 .card .c { font-size: 10px; color: var(--dim); display: block; line-height: 1.15; }
 .card .k { position: absolute; right: 5px; top: 4px; font-size: 10px; color: var(--brass); }
@@ -83,8 +83,8 @@ main { display: grid; grid-template-columns: 960px 320px; min-height: 0; }
 #log em { color: var(--dim); font-style: normal; }
 
 #toolbar { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: linear-gradient(#0b2132, #071722); border-top: 2px solid var(--brass); }
-#tools { display: flex; gap: 8px; }
-.tool { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 86px; height: 86px; border-radius: 12px; border: 1px solid var(--edge); background: #10304a; gap: 4px; }
+#tools { display: flex; gap: 6px; }
+.tool { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 72px; height: 86px; border-radius: 12px; border: 1px solid var(--edge); background: #10304a; gap: 4px; }
 .tool canvas { width: 40px; height: 40px; }
 .tool b { font-size: 12px; } .tool small { font-size: 10px; color: var(--brass); }
 .tool.on { border: 2px solid var(--brass); background: #1d4a5f; box-shadow: 0 0 12px #e0ac5255; }
@@ -113,25 +113,25 @@ main { display: grid; grid-template-columns: 960px 320px; min-height: 0; }
 #choice button span { font-size: 11px; color: var(--glass); }
 #choice button.no { opacity: .55; } #choice button.no span { color: var(--bad); }
 
-/* the chronicle: the end screen over the whole map */
-#endcard.chronicle { background: #0b1f2e; z-index: 5; left: 10px; right: 10px; top: 10px; bottom: 10px; width: auto; padding: 14px 18px; overflow: hidden; }
-.chronicle .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--edge); padding-bottom: 6px; }
-.chronicle h2 { font: 700 30px Georgia, serif !important; letter-spacing: 2px; color: var(--glass); margin: 0 !important; }
-.chronicle .head p { margin: 2px 0 0 !important; color: #d8e9ec; }
-.chronicle .grade { font: 700 52px Georgia, serif; color: #1b1206; background: var(--brass); width: 92px; height: 78px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .9; }
-.chronicle .grade small { font: 700 13px sans-serif; }
+/* the chronicle: the end card beside the dome, the map still in view */
+#endcard.chronicle { background: #0b1f2ef7; z-index: 5; left: auto; right: 10px; top: 10px; bottom: 10px; width: 476px; padding: 12px 16px; overflow: hidden; }
+.chronicle .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--edge); padding-bottom: 6px; gap: 10px; }
+.chronicle h2 { font: 700 26px Georgia, serif !important; letter-spacing: 2px; color: var(--glass); margin: 0 !important; }
+.chronicle .head p { margin: 2px 0 0 !important; color: #d8e9ec; font-size: 12.5px; }
+.chronicle .grade { flex: none; font: 700 44px Georgia, serif; color: #1b1206; background: var(--brass); width: 78px; height: 68px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .9; }
+.chronicle .grade small { font: 700 12px sans-serif; }
 .chronicle .grade.gS { background: #9fe6ff; } .chronicle .grade.gD, .chronicle .grade.gC { background: #ff8a80; }
-.chronicle .body { display: grid; grid-template-columns: 580px 1fr; gap: 16px; margin-top: 8px; }
-.chronicle h4 { margin: 6px 0 4px; font: 700 13px Georgia, serif; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; }
+.chronicle h4 { margin: 7px 0 3px; font: 700 12.5px Georgia, serif; color: var(--brass); letter-spacing: 1px; text-transform: uppercase; }
 .chronicle canvas { display: block; background: #071722; border: 1px solid var(--edge); border-radius: 8px; }
-.chronicle .legend { font-size: 11px; color: #cfe3e6; margin-top: 4px; display: flex; gap: 6px; align-items: center; }
-.chronicle .legend i { display: inline-block; width: 14px; height: 3px; } .chronicle .legend span { margin-left: auto; }
-.chronicle ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #ffd9d4; } .chronicle li { margin: 2px 0; }
-.chronicle .row { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; border-bottom: 1px dashed #2c5d7255; }
-.chronicle .row b { color: #fff; } .chronicle .row.total b { color: var(--brass); font-size: 16px; }
-.chronicle .medals { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; font-size: 11.5px; color: var(--dim); }
+.chronicle .legend { font-size: 10.5px; color: #cfe3e6; margin-top: 3px; display: flex; gap: 5px; align-items: center; }
+.chronicle .legend i { display: inline-block; width: 12px; height: 3px; } .chronicle .legend span { margin-left: auto; }
+.chronicle .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.chronicle ul { margin: 0; padding-left: 16px; font-size: 11.5px; color: #ffd9d4; } .chronicle li { margin: 2px 0; }
+.chronicle .row { display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; border-bottom: 1px dashed #2c5d7255; }
+.chronicle .row b { color: #fff; }
+.chronicle .medals { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 11px; color: var(--dim); }
 .chronicle .medals .got { color: var(--warn); font-weight: 700; }
-.chronicle .keys { position: absolute; bottom: 8px; left: 18px; margin: 0 !important; }
+.chronicle .keys { position: absolute; bottom: 8px; left: 16px; margin: 0 !important; }
 
 /* the Almanac: field guide over the map */
 #almanac { position: absolute; inset: 10px; z-index: 6; padding: 12px 16px; border-radius: 14px; background: #0b1f2e; border: 2px solid var(--brass); box-shadow: 0 10px 40px #000c; overflow: hidden; }
@@ -166,3 +166,16 @@ main { display: grid; grid-template-columns: 960px 320px; min-height: 0; }
 .dcard .nd { display: grid; grid-template-columns: 44px 1fr 26px; align-items: center; gap: 5px; font-size: 11px; color: var(--dim); }
 .dcard .nd b { color: #fff; text-align: right; } .dcard .nd .bar { height: 6px; }
 .dcard .tk { font-size: 11.5px; color: #e9f3f2; margin-top: 3px; }
+/* the pinned forecast: the next failure, in words you can read at a glance */
+#forecast { position: absolute; top: 34px; left: 370px; transform: translateX(-50%); z-index: 3; pointer-events: none; padding: 6px 18px; border-radius: 10px; font: 700 15px "Trebuchet MS", sans-serif; letter-spacing: .5px; white-space: nowrap; color: #fff; background: #c8322b; border: 2px solid #ffe2dc; box-shadow: 0 6px 20px #000a; }
+#forecast.lv1 { background: #b8741a; border-color: #ffe2a8; }
+/* Dome Charter in the goal box */
+#goal .charter { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; margin-top: 5px; padding-top: 4px; border-top: 1px dashed #2c5d72; font-size: 11px; color: var(--dim); }
+#goal .charter b { grid-column: span 2; color: var(--brass); font: 700 11.5px Georgia, serif; letter-spacing: .5px; text-transform: uppercase; }
+#goal .charter .ok { color: var(--kelp); font-weight: 700; }
+/* edicts on the tool bar */
+#edicts { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--edge); background: #0a1c2a; }
+#edicts span { font-size: 11px; color: var(--warn); font-weight: 700; } #edicts small { color: var(--dim); font-weight: 400; }
+#edicts .eg { display: grid; grid-template-columns: repeat(3, auto); gap: 3px; }
+#edicts button { padding: 3px 7px; border-radius: 6px; border: 1px solid var(--edge); background: #10304a; font-size: 11px; font-weight: 700; }
+#edicts button.on { background: var(--warn); color: #241600; border-color: #ffe2a8; }

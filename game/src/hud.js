@@ -5,6 +5,9 @@ import { drawIcon, drawBuildingIcon } from './sprites.js';
 import { day, hourText, season, aliveDivers } from './sim.js';
 import { breathability } from './air.js';
 import { liveBuildings } from './world.js';
+import { perDay, forecasts } from './forecast.js';
+import { charterDone } from './charter.js';
+import { EDICTS, MAX_EDICTS } from './edicts.js';
 
 const $ = (id) => document.getElementById(id);
 const icon = (id, size = 20) => { const c = document.createElement('canvas'); c.width = c.height = size * 2; drawIcon(c.getContext('2d'), id, size * 2); return c; };
@@ -76,9 +79,20 @@ export function makeHud(ui, actions) {
     pol.append(b);
     polEls[id] = b;
   }
+  // edicts: standing orders, two at a time
+  const ed = $('edicts');
+  ed.innerHTML = `<span>Edicts <small>max ${MAX_EDICTS}</small></span><div class="eg"></div>`;
+  const edEls = {};
+  for (const e of EDICTS) {
+    const b = document.createElement('button');
+    b.textContent = e.name; b.title = e.note;
+    b.onclick = () => actions.edict(e.id);
+    ed.querySelector('.eg').append(b);
+    edEls[e.id] = b;
+  }
   $('choice').onclick = (e) => { const b = e.target.closest('button'); if (b) actions.choose(Number(b.dataset.k)); };
   $('roster').onclick = (e) => { const row = e.target.closest('.dv'); if (row) actions.selectDiver(Number(row.dataset.i)); };
-  return { chips, toolEls, cardEls, polEls, speedEls: [...sp.children] };
+  return { chips, toolEls, cardEls, polEls, edEls, speedEls: [...sp.children] };
 }
 
 export function updateHud(hud, game, ui) {
@@ -99,6 +113,7 @@ export function updateHud(hud, game, ui) {
     hud.chips[r.id].rt.className = `rt ${v < 0 ? 'down' : 'up'}`;
   }
   for (const [id, el] of Object.entries(hud.polEls)) el.classList.toggle('on', game.policy === id);
+  for (const [id, el] of Object.entries(hud.edEls)) el.classList.toggle('on', game.edicts.has(id));
   const ch = game.choice, cel = $('choice');
   cel.hidden = !ch;
   if (ch && cel.dataset.key !== `${ch.title}${ch.until}${stock.glass}${stock.coral}`) {
@@ -120,8 +135,11 @@ export function updateHud(hud, game, ui) {
   // goal and next step
   const beacon = liveBuildings(world).find((b) => b.kind === 'beacon');
   const goalLine = beacon?.built ? 'Beacon lit. Hold on until the sub arrives.' : beacon ? `Beacon going up: ${Math.round(beacon.progress * 100)}%` : `Beacon needs: Pearls ${stock.pearls}/${BUILDINGS.beacon.cost.pearls} · Glass ${stock.glass}/${BUILDINGS.beacon.cost.glass} · Coral ${stock.coral}/${BUILDINGS.beacon.cost.coral}`;
-  const fc = forecast(game, rates);
-  $('goal').innerHTML = `<h4>Goal <small>${Math.max(0, WIN_DAY - day(game))} days left</small></h4><div class="obj">Light the Surface Beacon before Day ${WIN_DAY} and keep your divers breathing.</div><div>${goalLine}</div><div class="next">▶ ${nextStep(game, airPct)}</div>${fc ? `<div class="fc">⚠ ${fc}</div>` : ''}`;
+  const fcs = forecasts(game), fc = fcs.find((f) => f.level > 0);
+  $('forecast').hidden = !fc || !!ui.almanac || !!game.over;
+  if (fc) { $('forecast').textContent = fc.text; $('forecast').className = `lv${fc.level}`; }
+  const charter = charterDone(game);
+  $('goal').innerHTML = `<h4>Goal <small>${Math.max(0, WIN_DAY - day(game))} days left</small></h4><div class="obj">Light the Surface Beacon before Day ${WIN_DAY} and keep your divers breathing.</div><div>${goalLine}</div><div class="next">▶ ${nextStep(game, airPct)}</div><div class="charter"><b>Dome Charter ${charter.filter((c) => c[1]).length}/${charter.length}</b>${charter.map(([n, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✔' : '○'} ${n}</span>`).join('')}</div>${fcs.slice(1, 3).filter((f) => f.level > 0).map((f) => `<div class="fc">⚠ ${f.text.toLowerCase()}</div>`).join('')}`;
 
   // roster
   $('roster').innerHTML = `<h4>Divers <small>${alive} alive · click to follow</small></h4>` + game.divers.map((d, i) => {
@@ -148,23 +166,6 @@ function set(chip, value, low) {
   chip.el.classList.toggle('low', !!low);
 }
 const bar = (v, col) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v))}%;background:${col}"></i></div>`;
-
-/** Net change of each store per day, from the hourly history (null until 4 hours are in). */
-function perDay(game) {
-  const h = game.hist;
-  if (h.length < 5) return null;
-  const a = h[0], b = h[h.length - 1], k = DAY_TICKS / (b.t - a.t);
-  return Object.fromEntries(Object.keys(game.stock).map((r) => [r, Math.round((b[r] - a[r]) * k)]));
-}
-
-/** The worst store that is falling, and when it runs out. */
-function forecast(game, rates) {
-  if (!rates) return null;
-  const food = rates.kelp + rates.rations;
-  if (rates.kelp < 0 && game.stock.kelp / -rates.kelp < 2) return `Kelp ${rates.kelp}/day: the vats and the galley empty the store in ${(game.stock.kelp / -rates.kelp).toFixed(1)} days.`;
-  if (food < 0 && (game.stock.kelp + game.stock.rations) / -food < 2.5) return `Food ${food}/day: rations and kelp run out in ${((game.stock.kelp + game.stock.rations) / -food).toFixed(1)} days.`;
-  return null;
-}
 
 /** The one most useful thing to do now, as the goal box's next step. */
 function nextStep(game, airPct) {

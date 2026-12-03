@@ -6,7 +6,7 @@ import { makeWorld, placeBuilding, canPlace, liveBuildings, findRooms, isOpen, r
 import { spreadAir, emit, scrub, breathability } from './air.js';
 import { makeJobBoard, refreshJobs } from './jobs.js';
 import { makeDiver, stepDiver } from './divers.js';
-import { offer, stepChoice, arrivalCard, murkCard, quakeCard, tradeCard } from './choices.js';
+import { offer, stepChoice, arrivalCard, murkCard, quakeCard, tradeCard, squidCard, feverCard, wreckCard, breachCard } from './choices.js';
 
 export function newGame(seed = 1) {
   const rng = makeRng(seed);
@@ -18,7 +18,7 @@ export function newGame(seed = 1) {
     over: null, roomsDirty: true, shake: 0, nameIndex: 0, cracks: 0, doorOpen: new Uint8Array(world.w * world.h),
     sfx: () => {},
     pops: [], hist: [], policy: 'even', choice: null, mods: {},
-    chron: [], events: [], pending: [], rot: 0,   // the whole run, an hour at a time, and its turning points: the end screen's chronicle
+    chron: [], events: [], pending: [], rot: 0, edicts: new Set(),   // the whole run, an hour at a time, and its turning points: the end screen's chronicle
   };
   // floating "+3 kelp" numbers over the map where work pays off
   game.pop = (x, y, text, col) => game.pops.push({ x, y, text, col, t: game.t });
@@ -111,7 +111,7 @@ export function step(game) {
     }
   }
   // A shut hatch still seeps a little air; an open one passes it freely.
-  const open = (i) => (!isOpen(world, i) ? 0 : world.tiles[i] !== T.DOOR || game.doorOpen[i] === 1 ? 1 : 0.12);
+  const open = (i) => (!isOpen(world, i) ? 0 : world.tiles[i] !== T.DOOR || game.doorOpen[i] === 1 ? 1 : game.edicts.has('tightHatches') ? 0.03 : 0.12);
   const leak = (i) => (world.tiles[i] === T.CRACK ? AIR.crackLeak : 0);
   spreadAir(world.air, open, leak);
   // A crack is a hole to the open sea: it sucks the air out of the tiles around it.
@@ -159,6 +159,16 @@ function stepBuildings(game) {
       let stale = 0;
       for (const i of tiles) stale += scrub(world.air, i, AIR.plotScrub);
       b.growth = Math.min(1, b.growth + (s.kelpGrowth * game.mod('growMul', 1) * (1 + stale * 60)) / (DAY_TICKS * 0.6));
+    } else if (b.kind === 'bellows') {
+      // mix the air over a 5x5 square: each open tile moves a fifth of the way to the mean
+      const near = [];
+      for (let y = b.y - 2; y <= b.y + 2; y++) for (let x = b.x - 2; x <= b.x + 2; x++) { const i = y * world.w + x; if (x >= 0 && y >= 0 && x < world.w && y < world.h && isOpen(world, i)) near.push(i); }
+      const mf = near.reduce((s, i) => s + world.air.fresh[i], 0) / near.length, ms = near.reduce((s, i) => s + world.air.stale[i], 0) / near.length;
+      for (const i of near) { world.air.fresh[i] += (mf - world.air.fresh[i]) * 0.2; world.air.stale[i] += (ms - world.air.stale[i]) * 0.2; }
+    } else if (b.kind === 'pearlbed') {
+      let fresh = 0;
+      for (const i of tiles) fresh += Math.min(1, world.air.fresh[i]);
+      b.growth = Math.min(1, b.growth + (fresh / tiles.length) / (DAY_TICKS * 1.5));
     } else if (b.kind === 'nursery') {
       let fresh = 0;
       for (const i of tiles) fresh += Math.min(1, world.air.fresh[i]);
@@ -187,10 +197,15 @@ function stepEvents(game) {
   }
   if (dd === 6 && game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.27)) offer(game, murkCard(game));
   if (dd === 8 && game.t % DAY_TICKS === Math.floor(DAY_TICKS * 0.5)) offer(game, quakeCard(game));
+  const at = (d, h) => dd === d && game.t % DAY_TICKS === Math.floor(DAY_TICKS * (h / 24));
+  if (at(4, 21)) offer(game, squidCard());
+  if (at(7, 7)) offer(game, feverCard(game));
+  if (at(10, 8)) offer(game, wreckCard(game));
   // the trade bell calls every other afternoon
   if (dd % 2 === 0 && dd < WIN_DAY && game.t % DAY_TICKS === Math.floor(DAY_TICKS * (15 / 24))) offer(game, tradeCard(game, dd / 2 - 1));
   // kelp in store rots: 20% a day of whatever is above 15
-  game.rot += Math.max(0, game.stock.kelp - 15) * 0.2 / DAY_TICKS;
+  const driers = liveBuildings(world).filter((b) => b.kind === 'drier' && b.built).length;
+  game.rot += Math.max(0, game.stock.kelp - 15 - driers * 20) * 0.2 / DAY_TICKS;
   if (game.rot >= 1) { game.stock.kelp -= 1; game.rot -= 1; }
   // A new diver arrives by the bell.
   if (ARRIVAL_DAYS.includes(dd) && game.t % DAY_TICKS === Math.floor(DAY_TICKS * (10 / 24)) && game.nameIndex < NAMES.length) {
@@ -220,11 +235,15 @@ export function crackHull(game, at = null) {
   game.events.push({ t: game.t, kind: 'crack' });
   game.shake = 30;
   game.roomsDirty = true;
+  // the first crack of a quake day asks whether to spend glass to seal it at once
+  if (s9(game) && game.breachDay !== day(game)) { game.breachDay = day(game); offer(game, breachCard(game, i)); }
   game.log(`Hull crack! Air is bleeding out near ${roomNear(game, i)}.${game.stock.glass < 1 ? ' No glass to patch it!' : ''}`, 'bad');
   game.sfx('crack');
 }
 
 /** Mean breathability over the dome's open seabed, 0..1. */
+const s9 = (game) => season(game).crackEvery > 0 && season(game).crackEvery < 1;
+
 export function domeAir(game) {
   const { world } = game;
   let air = 0, n = 0;

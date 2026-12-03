@@ -5,6 +5,7 @@ import { findPath } from './pathfind.js';
 import { breathe, breathability } from './air.js';
 import { completeJob } from './jobs.js';
 import { liveBuildings } from './world.js';
+import { edictMood } from './edicts.js';
 
 const SPEED = 0.13;            // tiles per tick
 const SKILLS = ['Hauler', 'Gardener', 'Glazier', 'Cook', 'Digger', 'Builder'];
@@ -44,12 +45,12 @@ export function stepDiver(game, d) {
   // Needs.
   const got = breathe(world.air, i, AIR.breathe);
   const airOk = breathability(world.air, i);
-  if (got < AIR.breathe * 0.5 || airOk < 0.22) d.breath = Math.max(0, d.breath - 0.2 * (d.trait.breath ?? 1));
+  if (got < AIR.breathe * 0.5 || airOk < 0.22) d.breath = Math.max(0, d.breath - 0.2 * (d.trait.breath ?? 1) * (d.sick ?? 1));
   else d.breath = Math.min(100, d.breath + 0.6);
   d.hunger = Math.max(0, d.hunger - (100 / DAY_TICKS) * (d.trait.hunger ?? 1));
   if (d.state !== 'sleep') d.energy = Math.max(0, d.energy - (100 / (DAY_TICKS * 0.85)) * (d.trait.energy ?? 1));
   const moodTarget = 75 - (airOk < 0.4 ? 25 : 0) - (d.hunger < 25 ? 20 : 0) - (d.energy < 20 ? 15 : 0)
-    + (game.lampNear(tx, ty) ? 15 : 0) - (d.roughSleep ? 10 : 0) - game.grief + (d.trait.mood ?? 0);
+    + (game.lampNear(tx, ty) ? 15 : 0) - (d.roughSleep ? 10 : 0) - game.grief + (d.trait.mood ?? 0) + edictMood(game);
   d.mood += (clamp(moodTarget, 0, 100) - d.mood) * 0.002;
 
   if (d.breath <= 0) {
@@ -57,7 +58,8 @@ export function stepDiver(game, d) {
     d.task = 'Collapsed, no air';
     d.timer += 1;
     dropJob(d);
-    if (d.timer > 200) return die(game, d, `suffocated in the ${roomName(game, i)}`);
+    const med = liveBuildings(world).some((b) => b.kind === 'medbay' && b.built && Math.abs(b.x - tx) + Math.abs(b.y - ty) <= 6);
+    if (d.timer > (med ? 400 : 200)) return die(game, d, `suffocated in the ${roomName(game, i)}`);
     if (d.breath > 20) d.state = 'idle';
     return;
   }
@@ -69,7 +71,7 @@ export function stepDiver(game, d) {
   if (d.state === 'collapsed') { d.state = 'idle'; d.timer = 0; }
 
   // Urgent: get to air.
-  if (d.breath < 45 && d.state !== 'flee') {
+  if (d.breath < (game.edicts.has('airWatch') ? 60 : 45) && d.state !== 'flee') {
     dropJob(d);
     // the nearest good air, else the nearest air that is merely better than here
     const air = (x, y) => breathability(world.air, y * world.w + x);
@@ -103,7 +105,7 @@ export function stepDiver(game, d) {
     if (d.timer <= 0) d.state = 'idle';
     return;
   }
-  if (d.hunger < 30 && (game.stock.rations > 0 || game.stock.kelp > 0) && d.state !== 'sleep') {
+  if (d.hunger < (game.edicts.has('feastDays') ? 50 : 30) && (game.stock.rations > 0 || game.stock.kelp > 0) && d.state !== 'sleep') {
     dropJob(d);
     if (game.stock.rations > 0) { game.stock.rations -= 1; d.hunger = Math.min(100, d.hunger + 60); d.task = 'Eating a ration'; }
     else { game.stock.kelp -= 1; d.hunger = Math.min(100, d.hunger + 30); d.mood -= 6; d.task = 'Chewing raw kelp'; }
@@ -113,7 +115,7 @@ export function stepDiver(game, d) {
   }
 
   // Sleep at night, or when spent.
-  const night = game.hour() >= 22 || game.hour() < 6;
+  const night = !game.edicts.has('nightShift') && (game.hour() >= 22 || game.hour() < 6);
   if (d.state === 'sleep') {
     d.energy = Math.min(100, d.energy + 0.12);
     d.task = d.roughSleep ? 'Sleeping on the sand' : 'Sleeping in a bunk';

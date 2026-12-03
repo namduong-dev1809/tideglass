@@ -5,37 +5,37 @@ import { liveBuildings } from './world.js';
 import { roundRect } from './sprites.js';
 
 export function drawLabels(c, divers, ui) {
-  c.font = 'bold 11px "Trebuchet MS", sans-serif';
+  // a pill per diver: "Name · what they are doing", kept from overlapping
   const placed = [];
   for (const d of divers) {
     if (!d.alive) continue;
-    const name = d.name, task = d.task;
+    const name = d.name, task = `· ${d.task.replace(' (on the way)', ' →').toLowerCase()}`;
+    c.font = 'bold 12px "Trebuchet MS", sans-serif';
     const w1 = c.measureText(name).width;
-    c.font = '11px "Trebuchet MS", sans-serif';
-    const w2 = c.measureText(task).width;
-    c.font = 'bold 11px "Trebuchet MS", sans-serif';
-    const w = w1 + w2 + 18;
-    let x = d.x * S + 12 - w / 2, y = d.y * S - 14;
+    c.font = '12px "Trebuchet MS", sans-serif';
+    const w = w1 + c.measureText(task).width + 22;
+    let x = d.x * S + 12 - w / 2, y = d.y * S - 22;
     for (let k = 0; k < 6; k++) {
-      const hit = placed.find((p) => x < p.x + p.w && x + w > p.x && y < p.y + 16 && y + 16 > p.y);
+      const hit = placed.find((p) => x < p.x + p.w && x + w > p.x && y < p.y + 18 && y + 18 > p.y);
       if (!hit) break;
-      y = hit.y - 17;
+      y = hit.y - 19;
     }
     placed.push({ x, y, w });
     const danger = d.breath < 50 || d.state === 'collapsed' || d.state === 'sulk';
     const sel = ui.selected === d;
-    c.fillStyle = sel ? 'rgba(224,172,82,0.95)' : danger ? 'rgba(120,20,20,0.9)' : 'rgba(8,24,36,0.82)';
-    roundRect(c, x, y, w, 16, 8); c.fill();
-    c.fillStyle = `hsl(${d.hue},70%,62%)`; c.beginPath(); c.arc(x + 7, y + 8, 3, 0, 6.3); c.fill();
-    c.fillStyle = sel ? '#1b1206' : '#ffffff'; c.fillText(name, x + 13, y + 12);
-    c.font = '11px "Trebuchet MS", sans-serif';
-    c.fillStyle = sel ? '#2a1a06' : danger ? '#ffd0c8' : '#a9dbe6'; c.fillText(task, x + 16 + w1, y + 12);
-    c.font = 'bold 11px "Trebuchet MS", sans-serif';
+    c.fillStyle = sel ? 'rgba(224,172,82,0.97)' : danger ? 'rgba(150,25,25,0.95)' : 'rgba(6,18,28,0.9)';
+    roundRect(c, x, y, w, 18, 9); c.fill();
+    c.strokeStyle = sel ? '#ffe2a8' : `hsl(${d.hue},60%,55%)`; c.lineWidth = 1.2; roundRect(c, x + 0.5, y + 0.5, w - 1, 17, 9); c.stroke();
+    c.fillStyle = `hsl(${d.hue},70%,62%)`; c.beginPath(); c.arc(x + 8, y + 9, 3.5, 0, 6.3); c.fill();
+    c.font = 'bold 12px "Trebuchet MS", sans-serif';
+    c.fillStyle = sel ? '#1b1206' : '#ffffff'; c.fillText(name, x + 14, y + 13.5);
+    c.font = '12px "Trebuchet MS", sans-serif';
+    c.fillStyle = sel ? '#2a1a06' : danger ? '#ffd0c8' : '#ffd27a'; c.fillText(task, x + 18 + w1, y + 13.5);
   }
 }
 
 export function drawLegend(c, W) {
-  const x = W - 196, y = 40;
+  const x = 12, y = 40;
   c.fillStyle = 'rgba(8,24,36,0.88)'; roundRect(c, x, y, 184, 58, 8); c.fill();
   c.strokeStyle = '#e0ac52'; c.lineWidth = 1; roundRect(c, x + 0.5, y + 0.5, 183, 57, 8); c.stroke();
   c.fillStyle = '#e0ac52'; c.font = 'bold 11px Georgia, serif'; c.fillText('AIR VIEW  [O]', x + 10, y + 16);
@@ -46,7 +46,7 @@ export function drawLegend(c, W) {
 
 /** Floating "+3 kelp" numbers where work pays off: they rise and fade over 16 seconds of game time. */
 export function drawPops(c, game) {
-  c.font = 'bold 13px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round';
+  c.font = 'bold 15px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round';
   for (const p of game.pops) {
     const age = game.t - p.t;
     if (age < 0 || age > 160) continue;

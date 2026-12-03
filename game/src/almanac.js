@@ -19,6 +19,7 @@ const AIR_TAG = {
   plot: ['eats stale air', 'eat'], vat: ['makes fresh air', 'make'], galley: ['kelp or fish → rations', 'use'],
   kiln: ['coral → glass', 'use'], scrubber: ['eats stale air', 'eat'], lamp: ['lifts mood', 'use'],
   crate: ['store for hauling', 'use'], trap: ['on the dome glass', 'use'], nursery: ['needs fresh air', 'need'],
+  drier: ['stops kelp rot', 'use'], bellows: ['mixes the air', 'make'], pearlbed: ['needs fresh air', 'need'], medbay: ['saves the gasping', 'use'],
   beacon: ['wins the game', 'make'],
 };
 
@@ -28,6 +29,7 @@ const CHAINS = [
   ['Sea food', [chip('b', 'trap', 'Fish Trap'), ar, chip('r', 'fish', 'Fish'), ar, chip('b', 'galley', 'Galley'), ar, chip('r', 'rations', 'Rations')]],
   ['Glass', [chip('r', 'coral', 'Dug coral'), ar, chip('b', 'kiln', 'Glass Kiln'), ar, chip('r', 'glass', 'Glass'), ar, '<span class="ch">Patch cracks</span>']],
   ['Coral', [chip('r', 'air', 'Fresh air'), ar, chip('b', 'nursery', 'Coral Nursery'), ar, chip('r', 'coral', 'Coral')]],
+  ['Pearls', [chip('r', 'air', 'Fresh air'), ar, chip('b', 'pearlbed', 'Pearl Bed'), ar, chip('r', 'pearls', 'Pearls')]],
   ['Trade', [chip('r', 'kelp', 'Spare kelp'), ar, '<span class="ch">Trade bell (every 2 days)</span>', ar, chip('r', 'glass', 'Glass'), '<span class="ar">/</span>', chip('r', 'pearls', 'Pearls')]],
   ['Rescue', [chip('r', 'pearls', 'Pearls'), '<span class="ar">+</span>', chip('r', 'glass', 'Glass'), '<span class="ar">+</span>', chip('r', 'coral', 'Coral'), ar, chip('b', 'beacon', 'Surface Beacon')]],
 ];
@@ -37,13 +39,15 @@ const DANGERS = [
   ['Foul air', 'Divers turn fresh air stale. Under 45% they drop work and run.', 'Bloom Vats · walls and hatches · kelp plots and lime scrubbers'],
   ['Kelp squeeze', 'Kelp is food and air, and it rots in the store above 15.', 'Kelp policy [K] · fish traps · trade the surplus up the bell'],
   ['Murk Season', 'Silt halves kelp growth for four days.', 'Glow nets or short rations (card) · fish · stockpile in Bloom Tide'],
+  ['Fever', 'Stale nights make divers sick: they breathe faster for good.', 'Bed rest (card) · bunks in good air · Med Bay'],
+  ['Kelp rot', 'Kelp above 15 in store rots 20% a day.', 'Kelp Driers · trade the surplus · cook it'],
   ['Despair', 'Hunger, dark and rough sleep wear mood down to a breakdown.', 'Glow lamps · bunks in good air · cooked rations, not raw kelp'],
 ];
 
 export function showAlmanac(el) {
   const counts = [
     [BUILD_ORDER.length, 'buildings'], [RESOURCES.length + 1, 'resources'], [CHAINS.length, 'chains'], [DANGERS.length, 'dangers'],
-    [8, 'choice cards'], [5, 'bell trades'], [3, 'kelp policies'], [NAMES.length, 'named divers'],
+    [12, 'choice cards'], [6, 'edicts'], [5, 'bell trades'], [NAMES.length, 'named divers'],
   ];
   el.innerHTML = `
     <div class="ahead"><h2>THE DOME ALMANAC</h2><small>H or Esc to close</small></div>

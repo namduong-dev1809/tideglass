@@ -8,6 +8,7 @@ import { bindInput } from './input.js';
 import { startAudio, playCue } from './audio.js';
 import { setupShot } from './shots.js';
 import { orderDiver } from './divers.js';
+import { toggleEdict } from './edicts.js';
 import { choose } from './choices.js';
 import { showChronicle } from './chronicle.js';
 import { showAlmanac } from './almanac.js';
@@ -40,6 +41,10 @@ const actions = {
   selectDiver(i) { ui.selected = game.divers[i]; },
   toast(text) { game.alerts.unshift({ text, level: 'warn', t: game.t - 450 }); },
   sound: playCue,
+  edict(id) {
+    const why = toggleEdict(game, id);
+    if (why) actions.toast(why); else playCue('click');
+  },
   orderAt(tile) {
     const d = ui.selected, why = orderDiver(game, d, tile.x, tile.y);
     actions.toast(why ?? `${d.name}: on my way.`);

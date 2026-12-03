@@ -42,11 +42,15 @@ export const BUILDINGS = {
   scrubber: { name: 'Lime Scrubber', key: '8', size: [1, 1], cost: { coral: 3, glass: 1 }, work: 30, desc: 'Eats stale air, uses coral dust.' },
   crate: { name: 'Supply Crate', key: '-', size: [1, 1], cost: { coral: 2 }, work: 15, desc: 'Divers haul what they dig and harvest to the nearest crate.' },
   nursery: { name: 'Coral Nursery', key: 'n', size: [2, 2], cost: { coral: 4 }, work: 35, walk: true, desc: 'Grows coral polyps for 3 coral. Unlike kelp they need fresh air: the better the air, the faster.' },
+  drier: { name: 'Kelp Drier', key: 'q', size: [2, 1], cost: { coral: 4 }, work: 25, desc: 'Racks that dry kelp: each one keeps 20 more kelp from rotting in the store.' },
+  bellows: { name: 'Air Bellows', key: 'w', size: [1, 1], cost: { coral: 3, glass: 1 }, work: 25, desc: 'Pumps the air around it: mixes fresh and stale air over two tiles each way.' },
+  pearlbed: { name: 'Pearl Bed', key: 'e', size: [2, 2], cost: { coral: 6 }, work: 40, walk: true, desc: 'Oysters grow a pearl in about a day and a half of fresh air.' },
+  medbay: { name: 'Med Bay', key: 't', size: [2, 2], cost: { coral: 5, glass: 2 }, work: 45, desc: 'A diver who collapses within 6 tiles holds on twice as long.' },
   trap: { name: 'Fish Trap', key: '=', size: [1, 1], cost: { coral: 2, glass: 1 }, work: 25, desc: 'Set against the dome glass: fish swim in. The galley cooks 2 fish into 3 rations without a leaf of kelp.' },
   lamp: { name: 'Glow Lamp', key: '9', size: [1, 1], cost: { glass: 1 }, work: 12, desc: 'Light lifts the mood of divers nearby.' },
   beacon: { name: 'Surface Beacon', key: '0', size: [2, 2], cost: { coral: 12, glass: 8, pearls: 6 }, work: 90, desc: 'Lights the way for the relief sub. Needed to win.' },
 };
-export const BUILD_ORDER = ['wall', 'door', 'bunk', 'plot', 'vat', 'galley', 'kiln', 'scrubber', 'lamp', 'crate', 'trap', 'nursery', 'beacon'];
+export const BUILD_ORDER = ['wall', 'door', 'bunk', 'plot', 'vat', 'galley', 'kiln', 'scrubber', 'lamp', 'crate', 'trap', 'nursery', 'drier', 'bellows', 'pearlbed', 'medbay', 'beacon'];
 
 // Air tuning (per tick).
 export const AIR = {

@@ -21,7 +21,7 @@ export function refreshJobs(game) {
   const W = world.w;
   for (const i of world.digOrders) {
     const ore = world.tiles[i] === T.ORE;
-    want.push(job(`dig:${i}`, ore ? 'mine' : 'dig', tileRect(i, W), ore ? 70 : 45, { tile: i }));
+    want.push(job(`dig:${i}`, ore ? 'mine' : 'dig', tileRect(i, W), ore ? 70 : 45, { tile: i, ...(ore && game.edicts.has('pearlFever') ? { prio: 1 } : {}) }));
   }
   for (let i = 0; i < world.tiles.length; i++) {
     if (world.tiles[i] === T.CRACK && stock.glass > 0) want.push(job(`repair:${i}`, 'repair', tileRect(i, W), 40, { tile: i }));
@@ -32,10 +32,10 @@ export function refreshJobs(game) {
     if (b.kind === 'plot' && b.growth >= 1) want.push(job(`harvest:${b.id}`, 'harvest', bRect(b), 25, { b }));
     else if (b.kind === 'plot' && b.growth < 0.8 && (b.tendedUntil ?? 0) < game.t) want.push(job(`tend:${b.id}`, 'tend', bRect(b), 60, { b }));
     if (b.kind === 'vat' && b.fuel <= VAT_REFILL[game.policy] && stock.kelp >= 1) want.push(job(`fuel:${b.id}`, 'fuel', bRect(b), 15, { b }));
-    if (b.kind === 'nursery' && b.growth >= 1) want.push(job(`reap:${b.id}`, 'reap', bRect(b), 30, { b }));
+    if ((b.kind === 'nursery' || b.kind === 'pearlbed') && b.growth >= 1) want.push(job(`reap:${b.id}`, 'reap', bRect(b), 30, { b }));
     if (b.kind === 'trap' && b.growth >= 1) want.push(job(`fish:${b.id}`, 'fish', bRect(b), 20, { b }));
     if (b.kind === 'galley' && stock.rations < pop * 3 && (stock.fish >= 2 || (stock.kelp >= 2 && kelpForCooking(game)))) want.push(job(`cook:${b.id}`, 'cook', bRect(b), 50, { b }));
-    if (b.kind === 'kiln' && stock.coral >= 8 && stock.glass < 12) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
+    if (b.kind === 'kiln' && (game.edicts.has('kilnOvertime') ? stock.coral >= 4 && stock.glass < 16 : stock.coral >= 8 && stock.glass < 12)) want.push(job(`fire:${b.id}`, 'fire', bRect(b), 60, { b }));
   }
   const keep = new Set(want.map((j) => j.key));
   for (const [key, j] of jobs) {
@@ -113,9 +113,9 @@ export function completeJob(game, j, diver) {
       return null;
     }
     case 'reap':
-      diver.carry = { coral: 3 };
+      diver.carry = j.b.kind === 'pearlbed' ? { pearls: 1 } : { coral: 3 };
       j.b.growth = 0;
-      pop(game, j, '+3 coral', '#ef8a8a');
+      pop(game, j, j.b.kind === 'pearlbed' ? '+1 pearl' : '+3 coral', j.b.kind === 'pearlbed' ? '#f4eedd' : '#ef8a8a');
       return null;
     case 'fish':
       diver.carry = { fish: 3 };

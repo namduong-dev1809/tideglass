@@ -149,7 +149,8 @@ export function drawBuilding(c, b, px, py, t) {
 function plate(c, x, y, w, h, fill, edge = '#e0ac52') {
   c.fillStyle = 'rgba(0,0,0,0.3)'; roundRect(c, x + 2, y + 3, w, h, 5); c.fill();
   c.fillStyle = fill; roundRect(c, x, y, w, h, 5); c.fill();
-  c.strokeStyle = edge; c.lineWidth = 1.5; roundRect(c, x + 0.5, y + 0.5, w - 1, h - 1, 5); c.stroke();
+  c.strokeStyle = '#06121b'; c.lineWidth = 3; roundRect(c, x - 0.5, y - 0.5, w + 1, h + 1, 5); c.stroke();
+  c.strokeStyle = edge; c.lineWidth = 2; roundRect(c, x + 1, y + 1, w - 2, h - 2, 5); c.stroke();
 }
 export function roundRect(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -250,6 +251,36 @@ const DRAW = {
       c.lineCap = 'butt';
     }
   },
+  drier(c, x, y, W, H) {
+    // drying racks hung with kelp
+    plate(c, x + 1, y + 3, W - 2, H - 6, '#4a3a28', '#c9965a');
+    for (let k = 0; k < 6; k++) { c.strokeStyle = k % 2 ? '#5aa05f' : '#7cc27a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 6 + k * 7, y + 6); c.lineTo(x + 7 + k * 7, y + H - 6); c.stroke(); }
+    c.strokeStyle = '#e0ac52'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 3, y + 6); c.lineTo(x + W - 3, y + 6); c.stroke();
+  },
+  bellows(c, x, y, W, H, b, t) {
+    // a brass pump with a turning fan
+    plate(c, x + 2, y + 2, W - 4, H - 4, '#2d4b57');
+    c.save(); c.translate(x + W / 2, y + H / 2); c.rotate(b.built ? t * 0.15 : 0);
+    c.fillStyle = '#e0ac52'; for (let k = 0; k < 3; k++) { c.rotate(2.09); c.beginPath(); c.ellipse(0, -5, 2.5, 5, 0, 0, 6.3); c.fill(); }
+    c.restore(); c.fillStyle = '#cfefff'; c.beginPath(); c.arc(x + W / 2, y + H / 2, 2, 0, 6.3); c.fill();
+  },
+  pearlbed(c, x, y, W, H, b) {
+    // a sand tray of open oysters; pearls show as they ripen
+    plate(c, x + 2, y + 2, W - 4, H - 4, '#3d4f5e', '#8fb1b8');
+    const g = b.growth ?? 0;
+    for (const [ox, oy] of [[13, 14], [33, 14], [13, 33], [33, 33]]) {
+      c.fillStyle = '#6b7f8a'; c.beginPath(); c.ellipse(x + ox, y + oy, 8, 5.5, 0, 0, 6.3); c.fill();
+      c.fillStyle = '#c7b8a6'; c.beginPath(); c.ellipse(x + ox, y + oy - 1, 6, 3.5, 0, 0, 6.3); c.fill();
+      c.fillStyle = `rgba(250,246,235,${0.3 + g * 0.7})`; c.beginPath(); c.arc(x + ox, y + oy - 1, 1.5 + g * 2, 0, 6.3); c.fill();
+    }
+  },
+  medbay(c, x, y, W, H) {
+    // a cot under a lamp with a red cross
+    plate(c, x + 2, y + 2, W - 4, H - 4, '#e6eef0', '#c8322b');
+    c.fillStyle = '#9fb7c0'; roundRect(c, x + 8, y + 16, 22, 26, 4); c.fill();
+    c.fillStyle = '#ffffff'; roundRect(c, x + 10, y + 18, 18, 8, 3); c.fill();
+    c.fillStyle = '#c8322b'; c.fillRect(x + 35, y + 9, 4, 12); c.fillRect(x + 31, y + 13, 12, 4);
+  },
   trap(c, x, y, W, H, b, t) {
     // a wicker cage of coral cane; fish gather inside as it fills
     c.fillStyle = 'rgba(0,0,0,0.3)'; roundRect(c, x + 3, y + 5, W - 4, H - 5, 4); c.fill();
@@ -292,7 +323,7 @@ export function drawDiver(c, d, px, py, t) {
   const suit = `hsl(${d.hue}, 55%, 48%)`;
   c.save();
   c.translate(px, py + bob);
-  c.scale(1.3, 1.3);
+  c.scale(1.75, 1.75);
   if (lying) c.rotate(Math.PI / 2);
   c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(0, 7 - bob, 7, 3, 0, 0, 6.3); c.fill();
   // tank on the back

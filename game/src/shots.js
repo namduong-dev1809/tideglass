@@ -24,6 +24,7 @@ export function plan() {
   // workshop east of the hall
   wallRow(24, 30, 9); wallRow(24, 30, 15, 27); wallCol(30, 10, 14);
   q.push(['scrubber', 29, 10], ['lamp', 28, 13], ['galley', 8, 12], ['nursery', 27, 13], ['plot', 25, 17], ['trap'], ['plot', 25, 20], ['trap']);
+  q.push(['bellows', 13, 12], ['drier', 17, 19], ['medbay', 9, 7], ['pearlbed', 16, 7]);
   // north: the beacon hall, walled once there is coral to spare
   q.push(['vat', 11, 6], ['plot', 26, 5], ['plot', 9, 16], ['plot', 28, 17], ['crate', 12, 7], ['vat', 27, 7], ['plot', 9, 18], ['plot', 24, 5]);
   wallRow(15, 22, 2); wallCol(15, 3, 5); wallCol(22, 3, 5); wallRow(15, 22, 6, 19);
@@ -88,16 +89,27 @@ export function setupShot(name, game, ui) {
     ui.hover = { x: 26, y: 17 };
     ui.ghostOk = true;
     ui.cam = { z: 1.3, x: 545, y: 300 };
+    ui.overlay = true;
+    game.edicts.add('airWatch'); game.edicts.add('kilnOvertime');
     // the diver on a job nearest the middle of the view, so the card and tether show
     ui.selected = game.divers.filter((d) => d.alive && d.job && d.path?.length).sort((a, b) => Math.hypot(a.x - 15, a.y - 12) - Math.hypot(b.x - 15, b.y - 12))[0] ?? null;
   } else if (name === 'air') {
+    // Quake Season: the glass gives by the dorm and the breach card waits for an answer
     pilot(game, at(9, 12), queue);
-    // a quake opens the glass west of the dorm
+    game.breachDay = 0;
     crackHull(game, 12 * game.world.w + 1);
     crackHull(game, 16 * game.world.w + 2);
-    for (let k = 0; k < 480; k++) step(game);
+    for (let k = 0; k < 150; k++) step(game);
     ui.overlay = true;
-    ui.selected = game.divers.find((d) => d.alive && d.breath < 60) ?? game.divers[2];
+    ui.cam = { z: 1.15, x: 430, y: 312 };
+    ui.selected = game.divers.find((d) => d.alive && d.state === 'flee') ?? game.divers.find((d) => d.alive && d.breath < 80) ?? null;
+  } else if (name === 'late') {
+    // late game: every chain running at dusk, a Bloom Vat under the inspector
+    pilot(game, at(11, 17.5), queue);
+    const vat = game.world.buildings.find((b) => b.kind === 'vat' && b.built && !b.dead);
+    ui.hover = vat ? { x: vat.x, y: vat.y } : null;
+    ui.cam = { z: 1.25, x: 470, y: 300 };
+    game.edicts.add('nightShift'); game.edicts.add('feastDays');
   } else if (name === 'night') {
     // a quake in the night: the glass gives beside the dorm and the divers wake to thin air
     pilot(game, at(10, 22.5), queue);
@@ -113,6 +125,7 @@ export function setupShot(name, game, ui) {
     ui.almanac = true;
   } else if (name === 'end') {
     pilot(game, at(12, 6.5), queue);
+    ui.cam = { z: 1, x: 480, y: 312 };
   }
   ui.speed = 0;
 }

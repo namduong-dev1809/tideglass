@@ -25,7 +25,7 @@ export function summarize(game) {
   const sources = [
     ['Divers saved', o.alive * 100],
     ['Pearls kept', game.stock.pearls * 20],
-    ['Beacon lit, sub guided down', o.won ? 500 : 0],
+    ['Beacon lit', o.won ? 500 : 0],
   ];
   const score = sources.reduce((s, [, v]) => s + v, 0);
   const best = o.total * 100 + game.stock.pearls * 20 + 500;
@@ -49,22 +49,15 @@ export function showChronicle(el, game) {
   el.innerHTML = `
     <div class="head"><div><h2>${o.won ? 'The Dome Held' : 'The Dome Fell'}</h2><p>${o.text}</p></div>
       <div class="grade g${s.grade}">${s.grade}<small>${s.score}</small></div></div>
-    <div class="body">
-      <div class="graphbox"><h4>Twelve days under the glass</h4><canvas width="560" height="250"></canvas>
-        <div class="legend"><i style="background:#5fe0ff"></i>Dome air % <i style="background:#6fcf7a"></i>Kelp <i style="background:#f2b25c"></i>Rations <i style="background:#ffffff"></i>Divers
-          <span><b style="color:#ff6b5e">▼</b> crack <b style="color:#ffd27a">◆</b> choice <b style="color:#ff9ad5">✝</b> lost</span></div>
-        <h4>What nearly broke it</h4><ul>${s.moments.map((m) => `<li>${m}</li>`).join('')}</ul></div>
-      <div class="statbox">
-        <h4>Score by source</h4>${s.sources.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}
-        <div class="row total"><span>Total</span><b>${s.score}</b></div>
-        <h4>Run</h4>
-        <div class="row"><span>Days survived</span><b>${o.day}</b></div><div class="row"><span>Divers alive</span><b>${o.alive} of ${o.total}</b></div>
-        <div class="row"><span>Hull cracks</span><b>${game.cracks}</b></div><div class="row"><span>Kelp policy at the end</span><b>${{ air: 'Air first', even: 'Even', food: 'Food first' }[game.policy]}</b></div>
-        <h4>Medals ${s.medals.filter((m) => m[1]).length} of ${s.medals.length}</h4>
-        <div class="medals">${s.medals.map(([k, got]) => `<span class="${got ? 'got' : ''}">${got ? '★' : '☆'} ${k}</span>`).join('')}</div>
-      </div>
-    </div>
-    <p class="keys">Press R to dive again with a new seabed · H opens the Almanac</p>`;
+    <h4>Twelve days under the glass</h4><canvas width="440" height="170"></canvas>
+    <div class="legend"><i style="background:#5fe0ff"></i>Air <i style="background:#6fcf7a"></i>Kelp <i style="background:#f2b25c"></i>Rations <i style="background:#ffffff"></i>Divers
+      <span><b style="color:#ff6b5e">▼</b> crack <b style="color:#ffd27a">◆</b> choice <b style="color:#ff9ad5">✝</b> lost</span></div>
+    <div class="cols"><div><h4>What nearly broke it</h4><ul>${s.moments.slice(0, 3).map((m) => `<li>${m}</li>`).join('')}</ul></div>
+      <div><h4>Score by source</h4>${s.sources.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}
+        <div class="row"><span>Divers alive</span><b>${o.alive} of ${o.total}</b></div><div class="row"><span>Hull cracks</span><b>${game.cracks}</b></div></div></div>
+    <h4>Medals ${s.medals.filter((m) => m[1]).length} of ${s.medals.length}</h4>
+    <div class="medals">${s.medals.map(([k, got]) => `<span class="${got ? 'got' : ''}">${got ? '★' : '☆'} ${k}</span>`).join('')}</div>
+    <p class="keys">R dives again · H opens the Almanac</p>`;
   drawGraph(el.querySelector('canvas'), game);
 }
 
