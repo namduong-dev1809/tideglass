@@ -34,7 +34,7 @@ export function makeHud(ui, actions) {
   });
   // tools
   const tools = $('tools');
-  const toolDefs = [['select', 'Select', 'Esc'], ['build', 'Build', 'B'], ['dig', 'Dig', 'D'], ['cancel', 'Cancel', 'X'], ['overlay', 'Air view', 'O']];
+  const toolDefs = [['select', 'Select', 'Esc'], ['build', 'Build', 'B'], ['dig', 'Dig', 'D'], ['cancel', 'Cancel', 'X'], ['overlay', 'Air view', 'O'], ['almanac', 'Almanac', 'H']];
   const toolEls = {};
   for (const [id, name, key] of toolDefs) {
     const b = document.createElement('button');
@@ -107,7 +107,7 @@ export function updateHud(hud, game, ui) {
       ch.options.map((o, k) => { const no = o.can?.(game); return `<button data-k="${k}" ${no ? 'class="no"' : ''}><b>[${k + 1}] ${o.label}</b><span>${no ?? o.note}</span></button>`; }).join('');
   }
   hud.speedEls.forEach((b, k) => b.classList.toggle('on', k === ui.speed));
-  for (const [id, el] of Object.entries(hud.toolEls)) el.classList.toggle('on', id === 'overlay' ? ui.overlay : id === 'build' ? ui.buildOpen : ui.tool === id);
+  for (const [id, el] of Object.entries(hud.toolEls)) el.classList.toggle('on', id === 'almanac' ? !!ui.almanac : id === 'overlay' ? ui.overlay : id === 'build' ? ui.buildOpen : ui.tool === id);
   for (const [kind, el] of Object.entries(hud.cardEls)) {
     el.classList.toggle('sel', ui.tool === kind);
     el.classList.toggle('no', Object.entries(BUILDINGS[kind].cost).some(([r, c]) => stock[r] < c));
@@ -128,7 +128,7 @@ export function updateHud(hud, game, ui) {
     const danger = d.alive && (d.breath < 50 || d.state === 'collapsed' || d.state === 'sulk');
     return `<div class="dv ${d.alive ? '' : 'dead'} ${danger ? 'danger' : ''} ${ui.selected === d ? 'sel' : ''}" data-i="${i}">
       <span class="dot" style="background:hsl(${d.hue},70%,60%)"></span>
-      <span class="nm">${d.name} <small>${d.skill}</small></span>
+      <span class="nm">${d.name} <small>${d.skill} · ${d.trait.name}</small></span>
       <span class="bars">${bar(d.breath, '#9fe6ff')}${bar(d.hunger, '#f2b25c')}${bar(d.energy, '#b59cff')}${bar(d.mood, '#6fcf7a')}</span>
       <span class="tk">${d.task}</span></div>`;
   }).slice(0, 9).join('');
@@ -184,7 +184,12 @@ function nextStep(game, airPct) {
 function inspectText(game, ui) {
   const d = ui.selected;
   if (d && d.name) {
-    return `<h4>${d.name} <small>${d.skill}</small></h4>${d.task}<br>Breath ${d.breath | 0} · Food ${d.hunger | 0} · Rest ${d.energy | 0} · Mood ${d.mood | 0}`;
+    const need = (k, v, col) => `<div class="nd"><span>${k}</span>${bar(v, col)}<b>${v | 0}</b></div>`;
+    const j = d.job;
+    return `<div class="dcard"><h4><span><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:hsl(${d.hue},70%,60%)"></span> ${d.name}</span> <small>${d.skill}${d.alive ? '' : ' · lost'}</small></h4>
+      <div class="tr"><b>${d.trait.name}</b>: ${d.trait.note}</div>
+      ${need('Breath', d.breath, '#9fe6ff')}${need('Food', d.hunger, '#f2b25c')}${need('Rest', d.energy, '#b59cff')}${need('Mood', d.mood, '#6fcf7a')}
+      <div class="tk">▶ ${d.task}${j ? ` · job at ${j.rect.x},${j.rect.y}` : ''}${d.carry ? ` · carrying ${Object.entries(d.carry).map(([r, n]) => `${n} ${r}`).join(', ')}` : ''}</div></div>`;
   }
   const h = ui.hover;
   if (!h) return '';

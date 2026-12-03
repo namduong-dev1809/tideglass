@@ -8,6 +8,8 @@ import { bindInput } from './input.js';
 import { startAudio, playCue } from './audio.js';
 import { setupShot } from './shots.js';
 import { choose } from './choices.js';
+import { showChronicle } from './chronicle.js';
+import { showAlmanac } from './almanac.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') ?? 7);
@@ -24,8 +26,9 @@ const actions = {
   tool(id) {
     playCue('click');
     if (id === 'overlay') { ui.overlay = !ui.overlay; return; }
+    if (id === 'almanac') { ui.almanac = !ui.almanac; return; }
     if (id === 'build') { ui.buildOpen = !ui.buildOpen; if (!ui.buildOpen && !['dig', 'cancel'].includes(ui.tool)) ui.tool = 'select'; return; }
-    if (id === 'select') { ui.tool = 'select'; ui.buildOpen = false; ui.selected = null; return; }
+    if (id === 'select') { ui.almanac = false; ui.tool = 'select'; ui.buildOpen = false; ui.selected = null; return; }
     ui.tool = id;
     if (id === 'dig' || id === 'cancel') ui.buildOpen = false;
   },
@@ -76,6 +79,9 @@ function frame(now) {
   hudT -= dt;
   if (hudT <= 0 || shot) { updateHud(hud, game, ui); hudT = 0.2; }
   showEnd();
+  const alm = document.getElementById('almanac');
+  if (ui.almanac && alm.hidden) showAlmanac(alm);
+  alm.hidden = !ui.almanac;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -86,7 +92,7 @@ function showTitle() {
   el.innerHTML = `<h2>TIDEGLASS</h2><p>Six divers, one glass dome on the seabed, twelve days until the relief sub.</p>
   <p>Air is made by Bloom Vats that burn kelp, and it <b>spreads tile by tile</b>: walls hold it, hatches leak it, and quakes crack the dome.
   Kelp is both your food and your air. Light the <b>Surface Beacon</b> before Day 12.</p>
-  <p class="keys">Click or press any key to dive in · B build · D dig · O air view · Space pause · 1 2 3 speed</p>`;
+  <p class="keys">Click or press any key to dive in · B build · D dig · O air view · H almanac · K kelp policy · Space pause · 1 2 3 speed</p>`;
 }
 
 function showEnd() {
@@ -95,12 +101,7 @@ function showEnd() {
   if (!el.hidden && el.dataset.t === String(game.t)) return;
   el.hidden = false;
   el.dataset.t = String(game.t);
-  const o = game.over;
-  const lost = game.divers.filter((d) => !d.alive).map((d) => `${d.name} ${d.cause}`);
-  el.innerHTML = `<h2>${o.won ? 'Rescued' : 'Dome lost'}</h2><p>${o.text}</p>
-    <p class="big">${o.score}</p><p>Day ${o.day} · ${o.alive} of ${o.total} divers alive · ${game.cracks} cracks · ${game.stock.pearls} pearls</p>
-    ${lost.length ? `<p class="keys">Lost: ${lost.join('; ')}.</p>` : ''}
-    <p class="keys">Press R to dive again with a new seabed.</p>`;
+  showChronicle(el, game);
 }
 
 // For tests and screenshots: the live game and a tile-to-pixel helper.

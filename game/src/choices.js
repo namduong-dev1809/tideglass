@@ -21,6 +21,7 @@ export function choose(game, k) {
     if (why) return why;
     opt.apply(game);
     game.log(`${card.title}: ${opt.label}.`, 'good');
+    game.events.push({ t: game.t, kind: 'card', text: opt.label });
   } else game.log(`${card.title}: you let it pass.`);
   game.choice = null;
   return null;

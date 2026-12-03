@@ -43,6 +43,7 @@ export function pilot(game, untilT, queue) {
     step(game);
     // this player braces the dome when the quake card comes and the coral is there
     if (game.choice?.title.startsWith('The trench') && game.stock.coral >= 8) choose(game, 0);
+    if (game.choice?.title.startsWith('The diving bell')) choose(game, 0);
     if (game.t % 40 === 0) {
       // the beacon goes up as soon as it is affordable
       const bq = queue.findIndex((q) => q[0] === 'beacon');
@@ -86,8 +87,9 @@ export function setupShot(name, game, ui) {
     ui.hover = { x: 26, y: 17 };
     ui.ghostOk = true;
     ui.cam = { z: 1.3, x: 545, y: 300 };
+    ui.selected = game.divers.find((d) => d.alive && d.job && d.x > 8 && d.x < 24 && d.y > 6 && d.y < 18) ?? null;
   } else if (name === 'air') {
-    pilot(game, at(7, 10), queue);
+    pilot(game, at(9, 12), queue);
     // a quake opens the glass west of the dorm
     crackHull(game, 12 * game.world.w + 1);
     crackHull(game, 16 * game.world.w + 2);
@@ -104,6 +106,9 @@ export function setupShot(name, game, ui) {
     for (let k = 0; k < 120; k++) step(game);
     ui.selected = game.divers.find((d) => d.alive && d.state === 'flee') ?? [...game.divers].filter((d) => d.alive).sort((a, b) => a.breath - b.breath)[0];
     ui.cam = { z: 1.4, x: 330, y: 300 };
+  } else if (name === 'almanac') {
+    pilot(game, at(6, 11), queue);
+    ui.almanac = true;
   } else if (name === 'end') {
     pilot(game, at(12, 6.5), queue);
   }

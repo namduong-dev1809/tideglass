@@ -3,7 +3,7 @@
 import { AIR, BUILDINGS, DAY_TICKS, NAMES, SEASONS, ARRIVAL_DAYS, WIN_DAY, T, TILE_INFO } from './config.js';
 import { makeRng } from './rng.js';
 import { makeWorld, placeBuilding, canPlace, liveBuildings, findRooms, isOpen, removeBuilding, tileAt } from './world.js';
-import { spreadAir, emit, scrub } from './air.js';
+import { spreadAir, emit, scrub, breathability } from './air.js';
 import { makeJobBoard, refreshJobs } from './jobs.js';
 import { makeDiver, stepDiver } from './divers.js';
 import { offer, stepChoice, arrivalCard, murkCard, quakeCard } from './choices.js';
@@ -18,6 +18,7 @@ export function newGame(seed = 1) {
     over: null, roomsDirty: true, shake: 0, nameIndex: 0, cracks: 0, doorOpen: new Uint8Array(world.w * world.h),
     sfx: () => {},
     pops: [], hist: [], policy: 'even', choice: null, mods: {},
+    chron: [], events: [],   // the whole run, an hour at a time, and its turning points: the end screen's chronicle
   };
   // floating "+3 kelp" numbers over the map where work pays off
   game.pop = (x, y, text, col) => game.pops.push({ x, y, text, col, t: game.t });
@@ -131,7 +132,11 @@ export function step(game) {
   stepEvents(game);
   stepChoice(game);
   // the store an hour at a time over the last day: the top bar's per-day rates
-  if (game.t % 100 === 0) { game.hist.push({ t: game.t, ...game.stock }); if (game.hist.length > 25) game.hist.shift(); }
+  if (game.t % 100 === 0) {
+    game.hist.push({ t: game.t, ...game.stock });
+    if (game.hist.length > 25) game.hist.shift();
+    game.chron.push({ t: game.t, air: domeAir(game), kelp: game.stock.kelp, rations: game.stock.rations, alive: aliveDivers(game).length });
+  }
   if (game.pops.length && game.t - game.pops[0].t > 160) game.pops.shift();
   game.grief = Math.max(0, game.grief - 0.002);
   game.shake = Math.max(0, game.shake - 1);
@@ -206,10 +211,19 @@ export function crackHull(game, at = null) {
   const i = at ?? cands[game.rng.int(cands.length)];
   world.tiles[i] = T.CRACK;
   game.cracks += 1;
+  game.events.push({ t: game.t, kind: 'crack' });
   game.shake = 30;
   game.roomsDirty = true;
   game.log(`Hull crack! Air is bleeding out near ${roomNear(game, i)}.${game.stock.glass < 1 ? ' No glass to patch it!' : ''}`, 'bad');
   game.sfx('crack');
+}
+
+/** Mean breathability over the dome's open seabed, 0..1. */
+export function domeAir(game) {
+  const { world } = game;
+  let air = 0, n = 0;
+  for (let i = 0; i < world.tiles.length; i++) if (world.tiles[i] === T.SAND) { air += breathability(world.air, i); n++; }
+  return n ? air / n : 0;
 }
 
 function roomNear(game, i) {

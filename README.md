@@ -8,7 +8,7 @@ A seabed colony sim for the desktop browser, played with mouse and keyboard. Six
 
 **The twist: air spreads tile by tile.** Bloom Vats burn kelp and breathe out fresh air, which flows into neighbouring tiles. Walls hold it, hatches leak it while they stand open, divers turn it stale, and kelp plots drink the stale air back. Quakes crack the dome, and every crack pulls the air out into the sea until a diver patches it with glass.
 
-Kelp is both food and air. The galley and the vats fight over every leaf, and that fight gets harder in Murk Season. A standing **kelp policy** (Air first, Even, Food first) decides who gets it, and **choice cards** ask you to pay now for later: take in a new diver or fill the diving bell with supplies, hang glow nets or cut rations in the murk, brace the dome before the quakes. Two side chains ease the fight: **Fish Traps** set against the dome glass catch fish the galley cooks instead of kelp, and **Coral Nurseries** regrow coral, but only in fresh air (kelp grows best in stale air). Divers with nothing to do walk the rim sounding the glass, and each one makes cracks rarer. Floating numbers show where work pays off, the top bar shows each store's change per day, and red callouts pin the next failure to the map: a vat about to run dry, a crack bleeding air.
+Kelp is both food and air. The galley and the vats fight over every leaf, and that fight gets harder in Murk Season. A standing **kelp policy** (Air first, Even, Food first) decides who gets it, and **choice cards** ask you to pay now for later: take in a new diver or fill the diving bell with supplies, hang glow nets or cut rations in the murk, brace the dome before the quakes. Two side chains ease the fight: **Fish Traps** set against the dome glass catch fish the galley cooks instead of kelp, and **Coral Nurseries** regrow coral, but only in fresh air (kelp grows best in stale air). Divers with nothing to do walk the rim sounding the glass, and each one makes cracks rarer. Every diver has a trait (Deep Lungs, Short of Breath, Big Eater, Sunny, Night Owl, Steady Hands) that changes their needs or work. Motes of air drift along the air gradient from the vats toward thin air and cracks, and each season changes the water: plankton glow, silt fog, falling grit and red-veined glass. Floating numbers show where work pays off, the top bar shows each store's change per day, and red callouts pin the next failure to the map: a vat about to run dry, a crack bleeding air.
 
 ## Play
 
@@ -29,6 +29,7 @@ Then open http://localhost:8080. No build step, no network.
 | 1, 2 | Answer a choice card (when the build menu is closed) |
 | Space, 1 2 3 | Pause, speed 1×, 3×, 8× |
 | Click | Inspect a diver, building or tile |
+| H | The Dome Almanac: chains, buildings and the air, dangers and their counters |
 | R | Dive again after the end |
 
 ## How a colony fails
@@ -37,7 +38,7 @@ The air runs out first. Either the vats starve because the galley ate the kelp, 
 
 ## Code
 
-`game/src/`: `sim.js` runs the colony (clock, seasons, cracks, arrivals, win/loss). `choices.js` holds the choice cards and their effects. `air.js` is the air field. `world.js` holds the tile grid and finds rooms by flood fill. `divers.js` covers needs and behaviour, `jobs.js` the job board, `pathfind.js` the paths. `render.js` and `sprites.js` draw everything (all art is canvas code), `hud.js` and `input.js` handle the interface, `audio.js` makes WebAudio sound, and `shots.js` holds the screenshot scenes (`?shot=build|air|night|end`).
+`game/src/`: `sim.js` runs the colony (clock, seasons, cracks, arrivals, win/loss). `choices.js` holds the choice cards and their effects. `almanac.js` is the field guide screen and `chronicle.js` the end screen (graph of the run, what nearly broke it, score by source, grade, medals). `air.js` is the air field. `world.js` holds the tile grid and finds rooms by flood fill. `divers.js` covers needs and behaviour, `jobs.js` the job board, `pathfind.js` the paths. `render.js` and `sprites.js` draw everything (all art is canvas code), `hud.js` and `input.js` handle the interface, `audio.js` makes WebAudio sound, and `shots.js` holds the screenshot scenes (`?shot=build|air|almanac|end`).
 
 `tools/simcheck.mjs` runs the colony headless for balance checks. `tools/shoot.sh` renders the screenshots in headless Chrome.
 

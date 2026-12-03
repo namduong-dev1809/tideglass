@@ -75,6 +75,7 @@ export function bindInput(canvas, getGame, ui, actions) {
     if (k === 'o') return actions.tool('overlay');
     if (k === 'r' && getGame().over) return actions.restart();
     if (k === 'k') return actions.policy();
+    if (k === 'h') return actions.tool('almanac');
     const pan = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
     if (pan) { e.preventDefault(); ui.cam.x += (pan[0] * 72) / ui.cam.z; ui.cam.y += (pan[1] * 72) / ui.cam.z; clampCam(); return; }
     if (ui.buildOpen) {

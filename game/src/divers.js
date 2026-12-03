@@ -10,6 +10,16 @@ const SPEED = 0.13;            // tiles per tick
 const SKILLS = ['Hauler', 'Gardener', 'Glazier', 'Cook', 'Digger', 'Builder'];
 const SKILL_JOB = { Gardener: ['harvest', 'fuel', 'tend'], Glazier: ['fire', 'repair'], Cook: ['cook'], Digger: ['dig', 'mine'], Builder: ['build'], Hauler: ['fuel', 'build'] };
 
+// One trait each, with a real effect on the needs or the work.
+export const TRAITS = [
+  { name: 'Deep Lungs', note: 'loses breath 25% slower', breath: 0.75 },
+  { name: 'Short of Breath', note: 'loses breath 30% faster', breath: 1.3 },
+  { name: 'Big Eater', note: 'gets hungry 30% faster', hunger: 1.3 },
+  { name: 'Sunny', note: 'mood +10', mood: 10 },
+  { name: 'Night Owl', note: 'tires 20% slower', energy: 0.8 },
+  { name: 'Steady Hands', note: 'works 20% faster', work: 1.2 },
+];
+
 export function makeDiver(name, x, y, rng) {
   return {
     name, x, y, path: null, job: null, alive: true, cause: '',
@@ -17,6 +27,7 @@ export function makeDiver(name, x, y, rng) {
     skill: SKILLS[rng.int(SKILLS.length)],
     state: 'idle', task: 'Looking for work', timer: 0, bed: null, face: 1, bob: rng.next() * 6,
     hue: rng.int(360),
+    trait: TRAITS[rng.int(TRAITS.length)],
   };
 }
 
@@ -33,12 +44,12 @@ export function stepDiver(game, d) {
   // Needs.
   const got = breathe(world.air, i, AIR.breathe);
   const airOk = breathability(world.air, i);
-  if (got < AIR.breathe * 0.5 || airOk < 0.22) d.breath = Math.max(0, d.breath - 0.2);
+  if (got < AIR.breathe * 0.5 || airOk < 0.22) d.breath = Math.max(0, d.breath - 0.2 * (d.trait.breath ?? 1));
   else d.breath = Math.min(100, d.breath + 0.6);
-  d.hunger = Math.max(0, d.hunger - 100 / DAY_TICKS);
-  if (d.state !== 'sleep') d.energy = Math.max(0, d.energy - 100 / (DAY_TICKS * 0.85));
+  d.hunger = Math.max(0, d.hunger - (100 / DAY_TICKS) * (d.trait.hunger ?? 1));
+  if (d.state !== 'sleep') d.energy = Math.max(0, d.energy - (100 / (DAY_TICKS * 0.85)) * (d.trait.energy ?? 1));
   const moodTarget = 75 - (airOk < 0.4 ? 25 : 0) - (d.hunger < 25 ? 20 : 0) - (d.energy < 20 ? 15 : 0)
-    + (game.lampNear(tx, ty) ? 15 : 0) - (d.roughSleep ? 10 : 0) - game.grief;
+    + (game.lampNear(tx, ty) ? 15 : 0) - (d.roughSleep ? 10 : 0) - game.grief + (d.trait.mood ?? 0);
   d.mood += (clamp(moodTarget, 0, 100) - d.mood) * 0.002;
 
   if (d.breath <= 0) {
@@ -152,7 +163,7 @@ export function stepDiver(game, d) {
     d.state = 'work';
     d.task = j.type === 'build' ? `Building ${BUILDINGS[j.b.kind].name}` : JOB_VERB[j.type];
     d.face = j.rect.x + j.rect.w / 2 - 0.5 >= d.x ? 1 : -1;
-    j.done += SKILL_JOB[d.skill]?.includes(j.type) ? 1.4 : 1;
+    j.done += (SKILL_JOB[d.skill]?.includes(j.type) ? 1.4 : 1) * (d.trait.work ?? 1);
     if (j.b && !j.b.built) j.b.progress = j.done / j.work;
     if (j.b) j.b.workT = game.t;
     if (j.done >= j.work) {
@@ -235,6 +246,7 @@ function die(game, d, cause) {
   d.cause = cause;
   d.task = `Lost: ${cause}`;
   game.grief = Math.min(30, game.grief + 12);
+  game.events.push({ t: game.t, kind: 'death', text: `${d.name} ${cause}` });
   game.log(`${d.name} ${cause}.`, 'bad');
   game.sfx('death');
 }

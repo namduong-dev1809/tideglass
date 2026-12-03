@@ -339,6 +339,7 @@ export function drawIcon(c, id, size) {
     case 'rations': c.fillStyle = '#f2b25c'; roundRect(c, 4, 7, 16, 12, 3); c.fill(); c.fillStyle = '#7a4a1a'; c.fillRect(4, 11, 16, 2); break;
     case 'coral': c.fillStyle = '#ef8a8a'; for (const [x, y, r] of [[8, 14, 5], [15, 11, 6], [13, 18, 4]]) { c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill(); } break;
     case 'glass': c.fillStyle = 'rgba(159,230,255,0.85)'; c.beginPath(); c.moveTo(12, 3); c.lineTo(20, 12); c.lineTo(12, 21); c.lineTo(4, 12); c.fill(); c.strokeStyle = '#fff'; c.stroke(); break;
+    case 'almanac': c.fillStyle = '#e0ac52'; roundRect(c, 4, 4, 16, 17, 2); c.fill(); c.fillStyle = '#f4eedd'; c.fillRect(7, 6, 11, 13); c.strokeStyle = '#7a5a2a'; c.lineWidth = 1; for (const y of [9, 12, 15]) { c.beginPath(); c.moveTo(9, y); c.lineTo(16, y); c.stroke(); } break;
     case 'fish': c.fillStyle = '#8fd3e8'; c.beginPath(); c.ellipse(11, 12, 7, 4.5, 0, 0, 6.3); c.fill(); c.beginPath(); c.moveTo(17, 12); c.lineTo(22, 7); c.lineTo(22, 17); c.fill(); c.fillStyle = '#163947'; c.beginPath(); c.arc(8, 11, 1.4, 0, 6.3); c.fill(); break;
     case 'pearls': for (const [x, y] of [[8, 13], [16, 13], [12, 7]]) { c.fillStyle = '#f4eedd'; c.beginPath(); c.arc(x, y, 4, 0, 6.3); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 1, y - 1, 1.3, 0, 6.3); c.fill(); } break;
     case 'air': c.strokeStyle = '#9fe6ff'; c.lineWidth = 2; for (const [x, y, r] of [[9, 15, 5], [16, 8, 4], [17, 17, 3]]) { c.beginPath(); c.arc(x, y, r, 0, 6.3); c.stroke(); } break;

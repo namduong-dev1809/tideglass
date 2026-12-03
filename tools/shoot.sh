@@ -3,7 +3,7 @@
 # Needs the dev server (node serve.ts --port 8091). Usage: tools/shoot.sh [outdir]
 OUT=${1:-screenshots}
 mkdir -p "$OUT"
-for pair in "1-build:build" "2-air:air" "3-night:night" "4-rescued:end"; do
+for pair in "1-build:build" "2-quake:air" "3-almanac:almanac" "4-chronicle:end"; do
   name=${pair%%:*}; shot=${pair##*:}
   google-chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1280,800 \
     --virtual-time-budget=20000 --screenshot="$OUT/$name.png" "http://localhost:8091/?shot=$shot&seed=7" 2>/dev/null

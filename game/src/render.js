@@ -13,7 +13,7 @@ export function makeRenderer(canvas) {
   terrain.width = canvas.width; terrain.height = canvas.height;
   const light = document.createElement('canvas');
   light.width = canvas.width; light.height = canvas.height;
-  return { canvas, ctx, terrain, light, sig: -1, bubbles: [], frame: 0 };
+  return { canvas, ctx, terrain, light, sig: -1, bubbles: [], motes: [], drift: [], frame: 0 };
 }
 
 function tileSig(world) {
@@ -178,12 +178,35 @@ export function render(r, game, ui) {
   }
   c.textAlign = 'left';
 
+  drawSeason(r, c, game, t);
+  drawMotes(r, c, game);
+
   // placement ghost
   if (ui.hover && ui.tool) drawGhost(c, game, ui);
+
+  // the selected diver's errand: a dotted tether to the job and a frame around it
+  const sel = ui.selected;
+  if (sel && sel.alive && (sel.job || (sel.path && sel.path.length))) {
+    const dest = sel.job ? { x: sel.job.rect.x + sel.job.rect.w / 2, y: sel.job.rect.y + sel.job.rect.h / 2 } : { x: sel.path[sel.path.length - 1].x + 0.5, y: sel.path[sel.path.length - 1].y + 0.5 };
+    c.save();
+    c.strokeStyle = '#ffd27a'; c.lineWidth = 2; c.setLineDash([4, 4]); c.lineDashOffset = -t * 0.5;
+    c.beginPath(); c.moveTo(sel.x * S + 12, sel.y * S + 12);
+    for (const p of sel.path ?? []) c.lineTo(p.x * S + 12, p.y * S + 12);
+    c.lineTo(dest.x * S, dest.y * S); c.stroke();
+    if (sel.job) { c.setLineDash([]); c.lineWidth = 2.5; c.strokeRect(sel.job.rect.x * S - 2, sel.job.rect.y * S - 2, sel.job.rect.w * S + 4, sel.job.rect.h * S + 4); }
+    c.restore();
+  }
 
   // divers, then their labels on top
   const divers = [...game.divers].sort((a, b) => a.y - b.y);
   for (const d of divers) drawDiver(c, d, d.x * S + 12, d.y * S + 12, t);
+
+  // divers sounding the glass: a ring of sound on the pane
+  for (const d of game.divers) if (d.alive && d.sounding) {
+    const k = (t % 40) / 40;
+    c.strokeStyle = `rgba(190,240,255,${0.7 * (1 - k)})`; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(d.x * S + 12, d.y * S + 12, 6 + k * 16, 0, 6.3); c.stroke();
+  }
 
   // bubbles
   for (const p of r.bubbles) {
@@ -345,3 +368,61 @@ function drawCallouts(c, game) {
   }
   c.textAlign = 'left';
 }
+
+/** Air you can see: motes ride the fresh-air gradient, from the vats through open hatches toward
+ *  thin air and cracks, so "air spreads tile by tile" shows even with the overlay off. */
+function drawMotes(r, c, game) {
+  const { world } = game, { fresh } = world.air, W = world.w;
+  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < world.h && isOpenTile(world.tiles[y * W + x]);
+  const vats = liveBuildings(world).filter((b) => b.kind === 'vat' && b.built && b.burn > 0);
+  while (r.motes.length < 110) {
+    const v = vats.length && Math.random() < 0.35 ? vats[(Math.random() * vats.length) | 0] : null;
+    const x = v ? v.x + Math.random() * 2 : Math.random() * W, y = v ? v.y + Math.random() * 2 : Math.random() * world.h;
+    r.motes.push({ x, y, px: x, py: y, life: 60 + Math.random() * 120 });
+  }
+  c.lineCap = 'round';
+  for (const m of r.motes) {
+    const tx = m.x | 0, ty = m.y | 0;
+    if (!open(tx, ty)) { m.life = 0; continue; }
+    const i = ty * W + tx, f = fresh[i];
+    const at = (x, y) => (open(x, y) ? fresh[y * W + x] : f);
+    const gx = at(tx + 1, ty) - at(tx - 1, ty), gy = at(tx, ty + 1) - at(tx, ty - 1);
+    let vx = -gx * 1.6 + (Math.random() - 0.5) * 0.01, vy = -gy * 1.6 + (Math.random() - 0.5) * 0.01;
+    const sp = Math.hypot(vx, vy);
+    if (sp > 0.09) { vx *= 0.09 / sp; vy *= 0.09 / sp; }
+    m.px = m.x; m.py = m.y; m.x += vx; m.y += vy;
+    m.life -= sp < 0.004 ? 3 : 1;
+    const a = Math.min(1, m.life / 40) * Math.min(0.6, 0.1 + f * 0.45);
+    c.strokeStyle = `rgba(215,248,255,${a})`; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(m.px * S - vx * S * 3, m.py * S - vy * S * 3); c.lineTo(m.x * S, m.y * S); c.stroke();
+  }
+  c.lineCap = 'butt';
+  r.motes = r.motes.filter((m) => m.life > 0);
+}
+
+/** Each season changes the water: plankton glow in Bloom Tide, silt fog in the Murk, falling
+ *  grit and red-veined glass in the Quake Season. */
+function drawSeason(r, c, game, t) {
+  const s = season(game), W = c.canvas.width, H = c.canvas.height;
+  const kind = s.name.startsWith('Murk') ? 'murk' : s.name.startsWith('Quake') ? 'quake' : 'bloom';
+  if (kind === 'murk') { c.fillStyle = 'rgba(120,95,50,0.13)'; c.fillRect(0, 0, W, H); }
+  if (kind === 'quake') {
+    // red fissure veins on the dome glass, pulsing
+    const a = 0.35 + Math.sin(t * 0.08) * 0.15;
+    c.strokeStyle = `rgba(255,80,70,${a})`; c.lineWidth = 1.5;
+    for (let k = 0; k < 9; k++) {
+      const ang = k * 0.7 + 0.3, ex = W / 2 + Math.cos(ang) * (18.6 * S + 4), ey = H / 2 + Math.sin(ang) * (12.2 * S + 4);
+      c.beginPath(); c.moveTo(ex, ey);
+      for (let j = 1; j < 4; j++) c.lineTo(ex - Math.cos(ang) * j * 9 + hash(k, j) * 10 - 5, ey - Math.sin(ang) * j * 9 + hash(j, k) * 10 - 5);
+      c.stroke();
+    }
+  }
+  while (r.drift.length < 70) r.drift.push({ x: Math.random() * W, y: Math.random() * H, v: 0.2 + Math.random() * 0.5, s: Math.random() });
+  for (const p of r.drift) {
+    if (kind === 'bloom') { p.y -= p.v * 0.6; p.x += Math.sin((t + p.s * 100) * 0.03) * 0.3; c.fillStyle = `rgba(140,255,190,${0.25 + p.s * 0.35})`; c.beginPath(); c.arc(p.x, p.y, 1.2 + p.s * 1.6, 0, 6.3); c.fill(); }
+    else if (kind === 'murk') { p.x += p.v * 0.5; p.y += Math.sin((t + p.s * 50) * 0.02) * 0.2; c.fillStyle = `rgba(170,140,90,${0.25 + p.s * 0.3})`; c.fillRect(p.x, p.y, 2 + p.s * 2, 1.5); }
+    else { p.y += p.v * 2.2; c.fillStyle = `rgba(230,200,180,${0.3 + p.s * 0.3})`; c.fillRect(p.x, p.y, 1.5, 3); }
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0; if (p.x > W) p.x = 0;
+  }
+}
+const isOpenTile = (tt) => tt === T.SAND || tt === T.DOOR || tt === T.CRACK;
