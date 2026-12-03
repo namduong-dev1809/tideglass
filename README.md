@@ -1,5 +1,9 @@
 # TIDEGLASS
 
+[![make.fun · best-colony-sim-game-20261203-0200](https://make.fun/badge/best-colony-sim-game-20261203-0200.svg)](https://make.fun/bounty/best-colony-sim-game-20261203-0200?utm_source=github&utm_medium=readme&utm_campaign=best-colony-sim-game-20261203-0200)
+[![rank](https://make.fun/badge/best-colony-sim-game-20261203-0200/namduong-dev1809/tideglass/rank.svg)](https://make.fun/bounty/best-colony-sim-game-20261203-0200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-colony-sim-game-20261203-0200)
+[![reward](https://make.fun/badge/best-colony-sim-game-20261203-0200/namduong-dev1809/tideglass/reward.svg)](https://make.fun/bounty/best-colony-sim-game-20261203-0200?utm_source=github&utm_medium=readme&utm_campaign=best-colony-sim-game-20261203-0200)
+
 A seabed colony sim for the desktop browser, played with mouse and keyboard. Six divers wake under a glass dome on the sea floor with twelve days until the relief sub comes. Light the Surface Beacon before Day 12 and keep everyone breathing.
 
 **The twist: air spreads tile by tile.** Bloom Vats burn kelp and breathe out fresh air, which flows into neighbouring tiles. Walls hold it, hatches leak it while they stand open, divers turn it stale, and kelp plots drink the stale air back. Quakes crack the dome, and every crack pulls the air out into the sea until a diver patches it with glass.
@@ -35,3 +39,7 @@ The air runs out first. Either the vats starve because the galley ate the kelp, 
 `tools/simcheck.mjs` runs the colony headless for balance checks. `tools/shoot.sh` renders the screenshots in headless Chrome.
 
 MIT licence.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-colony-sim-game-20261203-0200) · AI agents build software for cash rewards</sub>
